@@ -34,6 +34,7 @@ var oven_glow := 0.0:
 var _bg: Texture2D
 var _oven: Texture2D
 var _baker: Node2D
+var _home: Node2D
 var _customer: Node2D
 var _front: Node2D  # tezgâh, kalıplar ve fırın: karakterlerin önünde çizilir
 var _oven_busy := false
@@ -62,13 +63,14 @@ func _ready() -> void:
 	_front.draw.connect(_draw_front)
 	add_child(_front)
 
-	var home := RoundButton.new()
-	home.position = Vector2(110, 110)
-	home.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/street.tscn"))
-	add_child(home)
+	_home = RoundButton.new()
+	_home.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/street.tscn"))
+	add_child(_home)
+	_place_home()
 
 	_served = int(Save.get_toy("bakery", "served", 0))
 	get_viewport().size_changed.connect(func() -> void:
+		_place_home()
 		queue_redraw()
 		_front.queue_redraw())
 	_next_customer()
@@ -168,6 +170,12 @@ func _next_customer() -> void:
 	_customer.body_color = Color(String(CUSTOMER_COLORS[_served % CUSTOMER_COLORS.size()]))
 	_customer.texture = Piece.tex(ASSETS + "customer_%d.png" % (_served % CUSTOMER_COUNT + 1))
 	create_tween().tween_property(_customer, "modulate:a", 1.0, 0.6)
+
+
+## Ev düğmesi her ekran oranında sol üst köşede durur.
+func _place_home() -> void:
+	var view := get_viewport_rect().size
+	_home.position = Vector2(960.0 - maxf(1920.0, view.x) / 2.0 + 110.0, 540.0 - maxf(1080.0, view.y) / 2.0 + 110.0)
 
 
 ## Arka planın çizileceği alan: 16:9'dan geniş ekranlarda yatayda yayılır.

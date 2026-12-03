@@ -25,6 +25,8 @@ const BASKET := Vector2(1740, 850)
 const ASSETS := "res://assets/market/"
 
 var _balance: Node2D
+var _home: Node2D
+var _crate: Texture2D
 var _bg: Texture2D
 var _basket: Texture2D
 var _pans := {-1: [], 1: []}
@@ -34,6 +36,7 @@ var _collected := 0
 func _ready() -> void:
 	_bg = Piece.tex(ASSETS + "market_bg.png")
 	_basket = Piece.tex(ASSETS + "basket.png")
+	_crate = Piece.tex(ASSETS + "crate.png")
 	var cam := Camera2D.new()
 	cam.position = Vector2(960, 540)
 	add_child(cam)
@@ -57,13 +60,15 @@ func _ready() -> void:
 		p.dropped.connect(_on_dropped)
 		add_child(p)
 
-	var home := RoundButton.new()
-	home.position = Vector2(110, 110)
-	home.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/street.tscn"))
-	add_child(home)
+	_home = RoundButton.new()
+	_home.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/street.tscn"))
+	add_child(_home)
+	_place_home()
 
 	_collected = int(Save.get_toy("market", "collected", 0))
-	get_viewport().size_changed.connect(queue_redraw)
+	get_viewport().size_changed.connect(func() -> void:
+		_place_home()
+		queue_redraw())
 
 
 func _crate_rect(index: int) -> Rect2:
@@ -125,6 +130,12 @@ func _to_basket(p: Piece) -> void:
 		p.appear())
 
 
+## Ev düğmesi her ekran oranında sol üst köşede durur.
+func _place_home() -> void:
+	var view := get_viewport_rect().size
+	_home.position = Vector2(960.0 - maxf(1920.0, view.x) / 2.0 + 110.0, 540.0 - maxf(1080.0, view.y) / 2.0 + 110.0)
+
+
 ## Arka planın çizileceği alan: 16:9'dan geniş ekranlarda yatayda yayılır.
 func _bg_rect() -> Rect2:
 	var w := maxf(1920.0, get_viewport_rect().size.x)
@@ -147,6 +158,14 @@ func _draw() -> void:
 	# Kasalar: renkli şerit hangi renge ait olduğunu gösterir
 	for i in CRATE_COLORS.size():
 		var r := _crate_rect(i)
+		if _crate != null:
+			var size := Vector2(r.size.x + 24.0, (r.size.x + 24.0) * _crate.get_size().y / _crate.get_size().x)
+			var dest := Rect2(r.get_center() - size / 2.0, size)
+			draw_texture_rect(_crate, dest, false)
+			var band := Rect2(dest.position + Vector2(size.x * 0.12, size.y * 0.235), Vector2(size.x * 0.76, size.y * 0.2))
+			draw_rect(band, Color(String(CRATE_COLORS[i])))
+			draw_rect(band, INK, false, 4.0)
+			continue
 		draw_rect(r, Color("D9A871"))
 		draw_rect(Rect2(r.position, Vector2(r.size.x, 44.0)), Color(String(CRATE_COLORS[i])))
 		draw_rect(r, INK, false, 6.0)

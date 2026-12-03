@@ -9,6 +9,9 @@ const ROOF := 170.0
 var toy_id := ""
 var wall := Color("F4C95D")
 var icon := ""  # "ring" (fırın) | "circle" (pazar) | ""
+## Atanırsa yer tutucu yerine çizilir (DRAW_W genişliğinde, tabana oturur).
+var texture: Texture2D = null
+const DRAW_W := 480.0
 var lights_on := true:
 	set(v):
 		lights_on = v
@@ -16,7 +19,8 @@ var lights_on := true:
 
 
 func hit(global_point: Vector2) -> bool:
-	return Rect2(-W / 2.0, -H - ROOF, W, H + ROOF).has_point(to_local(global_point))
+	var rect := _tex_rect() if texture != null else Rect2(-W / 2.0, -H - ROOF, W, H + ROOF)
+	return rect.has_point(to_local(global_point))
 
 
 func wobble() -> void:
@@ -25,7 +29,15 @@ func wobble() -> void:
 	t.tween_property(self, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
+func _tex_rect() -> Rect2:
+	var size := texture.get_size() * (DRAW_W / texture.get_size().x)
+	return Rect2(-size.x / 2.0, -size.y, size.x, size.y)
+
+
 func _draw() -> void:
+	if texture != null:
+		draw_texture_rect(texture, _tex_rect(), false)
+		return
 	var body := Rect2(-W / 2.0, -H, W, H)
 	draw_rect(body, wall)
 	draw_rect(body, INK, false, 6.0)

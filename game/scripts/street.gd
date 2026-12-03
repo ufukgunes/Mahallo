@@ -6,16 +6,18 @@ const Shop := preload("res://scripts/shop.gd")
 const RoundButton := preload("res://scripts/round_button.gd")
 
 const WORLD_W := 3840.0
-const GROUND_Y := 860.0
+const GROUND_Y := 890.0
+const ASSETS := "res://assets/street/"
+const Piece := preload("res://scripts/piece.gd")
 const TAP_SLOP := 24.0
 const NIGHT_TINT := Color("5A5E8C")
 const SHOPS := [
-	{"id": "", "x": 380.0, "color": "8CC7E0"},
-	{"id": "bakery", "x": 1000.0, "color": "F4C95D", "icon": "ring", "scene": "res://scenes/toys/bakery.tscn"},
-	{"id": "", "x": 1620.0, "color": "B9A3C7"},
-	{"id": "market", "x": 2240.0, "color": "8DB36B", "icon": "circle", "scene": "res://scenes/toys/market.tscn"},
-	{"id": "", "x": 2860.0, "color": "F2A999"},
-	{"id": "", "x": 3460.0, "color": "8CC7E0"},
+	{"id": "", "x": 380.0, "color": "8CC7E0", "asset": "house_1"},
+	{"id": "bakery", "x": 1000.0, "color": "F4C95D", "icon": "ring", "asset": "shop_bakery", "scene": "res://scenes/toys/bakery.tscn"},
+	{"id": "", "x": 1620.0, "color": "B9A3C7", "asset": "house_2"},
+	{"id": "market", "x": 2240.0, "color": "8DB36B", "icon": "circle", "asset": "shop_market", "scene": "res://scenes/toys/market.tscn"},
+	{"id": "", "x": 2860.0, "color": "F2A999", "asset": "house_3"},
+	{"id": "", "x": 3460.0, "color": "8CC7E0", "asset": "house_1"},
 ]
 
 var night := 0.0:  # 0 gündüz, 1 gece
@@ -24,6 +26,7 @@ var night := 0.0:  # 0 gündüz, 1 gece
 		_tint.color = Color.WHITE.lerp(NIGHT_TINT, v)
 		queue_redraw()
 
+var _bg: Texture2D
 var _cam: Camera2D
 var _tint: CanvasModulate
 var _shops: Array = []
@@ -34,6 +37,7 @@ var _leaving := false
 
 
 func _ready() -> void:
+	_bg = Piece.tex(ASSETS + "street_bg.png")
 	_tint = CanvasModulate.new()
 	add_child(_tint)
 	_cam = Camera2D.new()
@@ -45,6 +49,7 @@ func _ready() -> void:
 		shop.toy_id = d["id"]
 		shop.wall = Color(String(d["color"]))
 		shop.icon = d.get("icon", "")
+		shop.texture = Piece.tex(ASSETS + String(d.get("asset", "")) + ".png")
 		shop.position = Vector2(d["x"], GROUND_Y)
 		add_child(shop)
 		_shops.append(shop)
@@ -122,11 +127,25 @@ func _leave(scene: String) -> void:
 
 
 func _draw() -> void:
-	var left := -4000.0
-	var wide := WORLD_W + 8000.0
-	draw_rect(Rect2(left, -4000.0, wide, 4000.0 + GROUND_Y), Color("BFE0EC"))
-	draw_rect(Rect2(left, GROUND_Y, wide, 110.0), Color("EADBC2"))
-	draw_rect(Rect2(left, GROUND_Y + 110.0, wide, 4000.0), Color("C9B79C"))
+	var left := -8000.0
+	var wide := WORLD_W + 16000.0
+	if _bg != null:
+		# Gökyüzü ve yol renkleri görselin dışına taşan alanları doldurur; görsel
+		# yan yana, biri aynalı döşenir ki ek yeri görünmesin.
+		draw_rect(Rect2(left, -4000.0, wide, 4500.0), Color("93CBE2"))
+		draw_rect(Rect2(left, 500.0, wide, 4500.0), Color("E5BC7E"))
+		for i in range(-2, 4):
+			var x := i * 1920.0
+			if i % 2 == 0:
+				draw_texture_rect(_bg, Rect2(x, 0.0, 1920.0, 1080.0), false)
+			else:
+				draw_set_transform(Vector2(x + 1920.0, 0.0), 0.0, Vector2(-1.0, 1.0))
+				draw_texture_rect(_bg, Rect2(0.0, 0.0, 1920.0, 1080.0), false)
+				draw_set_transform(Vector2.ZERO)
+	else:
+		draw_rect(Rect2(left, -4000.0, wide, 4000.0 + GROUND_Y), Color("BFE0EC"))
+		draw_rect(Rect2(left, GROUND_Y, wide, 110.0), Color("EADBC2"))
+		draw_rect(Rect2(left, GROUND_Y + 110.0, wide, 4000.0), Color("C9B79C"))
 	if night > 0.0:
 		var moon := _cam.position + Vector2(560.0, -360.0)
 		draw_circle(moon, 90.0, Color(2.7, 2.5, 1.5, night))  # parlak: CanvasModulate karartmasını dengeler

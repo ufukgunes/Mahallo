@@ -63,6 +63,7 @@ func _ready() -> void:
 	add_child(home)
 
 	_collected = int(Save.get_toy("market", "collected", 0))
+	get_viewport().size_changed.connect(queue_redraw)
 
 
 func _crate_rect(index: int) -> Rect2:
@@ -124,12 +125,18 @@ func _to_basket(p: Piece) -> void:
 		p.appear())
 
 
+## Arka planın çizileceği alan: 16:9'dan geniş ekranlarda yatayda yayılır.
+func _bg_rect() -> Rect2:
+	var w := maxf(1920.0, get_viewport_rect().size.x)
+	return Rect2(960.0 - w / 2.0, 0.0, w, 1080.0)
+
+
 func _draw() -> void:
 	# Gökyüzü ve zemin (görselin dışına taşan alanlar için), sonra arka plan
 	draw_rect(Rect2(-4000, -4000, 9920, 4000 + 567), Color("93CBE2"))
 	draw_rect(Rect2(-4000, 567, 9920, 4000), Color("F9D9AA"))
 	if _bg != null:
-		draw_texture_rect(_bg, Rect2(0, 0, 1920, 1080), false)
+		draw_texture_rect(_bg, _bg_rect(), false)
 	else:
 		for i in 9:
 			draw_rect(Rect2(150.0 + i * 180.0, 0, 180, 130), Color("E5624B") if i % 2 == 0 else Color("FFF6E9"))

@@ -68,6 +68,9 @@ func _ready() -> void:
 	add_child(home)
 
 	_served = int(Save.get_toy("bakery", "served", 0))
+	get_viewport().size_changed.connect(func() -> void:
+		queue_redraw()
+		_front.queue_redraw())
 	_next_customer()
 	_spawn_dough()
 
@@ -167,11 +170,17 @@ func _next_customer() -> void:
 	create_tween().tween_property(_customer, "modulate:a", 1.0, 0.6)
 
 
+## Arka planın çizileceği alan: 16:9'dan geniş ekranlarda yatayda yayılır.
+func _bg_rect() -> Rect2:
+	var w := maxf(1920.0, get_viewport_rect().size.x)
+	return Rect2(960.0 - w / 2.0, 0.0, w, 1080.0)
+
+
 ## Arka: duvar (ve varsa arka plan görseli). Karakterler bunun önünde durur.
 func _draw() -> void:
 	draw_rect(Rect2(-4000, -4000, 9920, 9000), Color("FBF3E2"))
 	if _bg != null:
-		draw_texture_rect(_bg, Rect2(0, 0, 1920, 1080), false)
+		draw_texture_rect(_bg, _bg_rect(), false)
 	else:
 		for y: float in [250.0, 400.0]:
 			draw_rect(Rect2(520, y, 520, 18), Color("C98A4B"))
@@ -184,7 +193,8 @@ func _draw_front() -> void:
 	if _bg != null:
 		var k := _bg.get_size().y / 1080.0
 		var src := Rect2(0, COUNTER_Y * k, _bg.get_size().x, _bg.get_size().y - COUNTER_Y * k)
-		_front.draw_texture_rect_region(_bg, Rect2(0, COUNTER_Y, 1920, 1080 - COUNTER_Y), src)
+		var area := _bg_rect()
+		_front.draw_texture_rect_region(_bg, Rect2(area.position.x, COUNTER_Y, area.size.x, 1080 - COUNTER_Y), src)
 
 	# Kalıplar: hamurun bırakılacağı soluk şekiller
 	var hint := Color(INK, 0.22)

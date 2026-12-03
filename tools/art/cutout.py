@@ -11,7 +11,9 @@ import sys
 
 from PIL import Image, ImageChops
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+import rootdir
+from rootdir import ROOT
+
 # "Macentalık" = min(R, B) - G. LOW altı tam opak, HIGH üstü tam saydam.
 LOW, HIGH = 40, 120
 
@@ -35,6 +37,7 @@ def main() -> None:
     p.add_argument("--out")
     p.add_argument("--rembg", action="store_true")
     p.add_argument("--no-trim", action="store_true", help="nesne kutusuna kırpma")
+    p.add_argument("--root", help=rootdir.HELP)
     a = p.parse_args()
 
     src = pathlib.Path(a.src)

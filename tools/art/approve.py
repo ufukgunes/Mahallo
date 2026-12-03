@@ -10,7 +10,9 @@ import pathlib
 import shutil
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+import rootdir
+from rootdir import ROOT
+
 
 
 def main() -> None:
@@ -19,6 +21,7 @@ def main() -> None:
     p.add_argument("raw_path")
     p.add_argument("name")
     p.add_argument("--character", action="store_true")
+    p.add_argument("--root", help=rootdir.HELP)
     a = p.parse_args()
 
     src = pathlib.Path(a.raw_path)

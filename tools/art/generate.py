@@ -14,8 +14,9 @@ import sys
 from dotenv import load_dotenv
 
 import budget
+import rootdir
+from rootdir import ROOT
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
 MAX_N = 4
 MAX_REFS = 3
 
@@ -38,6 +39,7 @@ def main() -> None:
     p.add_argument("--aspect", default="1:1")
     p.add_argument("--pro", action="store_true", help="pahalı Pro modeli kullan")
     p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--root", help=rootdir.HELP)
     a = p.parse_args()
 
     n = max(1, min(a.n, MAX_N))

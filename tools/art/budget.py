@@ -1,7 +1,8 @@
 """Aylık görsel üretim harcaması: özet ve bütçe yardımcıları.
 
-Kullanım: python tools/art/budget.py
+Kullanım: python tools/art/budget.py [--root <proje klasörü>]
 """
+import argparse
 import datetime
 import json
 import os
@@ -10,7 +11,9 @@ import sys
 
 from dotenv import load_dotenv
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+import rootdir
+from rootdir import ROOT
+
 LOG = ROOT / "art" / "log.jsonl"
 PRICES = pathlib.Path(__file__).with_name("prices.json")
 WARN_RATIO = 0.8
@@ -60,6 +63,9 @@ def append_log(entry: dict) -> None:
 
 def main() -> None:
     sys.stdout.reconfigure(errors="replace")
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--root", help=rootdir.HELP)
+    p.parse_args()
     entries = month_entries()
     by_model: dict[str, list[float]] = {}
     errors = 0

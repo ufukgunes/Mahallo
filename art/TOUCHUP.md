@@ -64,9 +64,19 @@ Görsel boyutunu ve nesnenin kadrajdaki yerini değiştirmeyin; oyundaki yerleş
 | `florist` | Diğer karakterlerdeki gibi burun kırmızı üçgen; kılavuz "nokta ya da hiç" diyor. Kafa-gövde oranını diğerleriyle eşitleyin. |
 | `flower_red`, `flower_yellow`, `flower_plum` | Üç çiçeğin sap uzunluğu ve yaprak yeri aynı olmalı; saksıda ve vazoda yan yana duruyorlar. |
 | `sprout` | Model çevresine beyaz çerçeve çizdi; oyundaki sürüm ortası kırpılarak alındı. Kaynakta çerçeveyi silip macenta zemine oturtun. |
-| `bud` | Üç saksı için tek tomurcuk görseli var; çiçek rengine göre üç ayrı tomurcuk (kırmızı, sarı, mor) çizilirse büyüme daha anlaşılır olur. |
+| `bud_red`, `bud_yellow`, `bud_plum` | Sorun yok; üçü de aynı şekilde, yalnızca tomurcuk rengi farklı. Tomurcuktaki hafif ton geçişi düzleştirilebilir. `bud` (soluk yeşil) artık yalnızca yedek. |
 | `pot`, `watering_can`, `vase` | Saksıda hafif hacim gölgesi var; düzleştirin. Diğerlerinde sorun yok. |
 | `florist_bg` | Tezgâhın altında gri bir gölge şeridi ve krem zemin bandı var; gölgeyi silin. Sağ yarı etkileşim için boş kalmalı. |
+
+## Müzik Dükkânı
+
+| Görsel | Düzeltme |
+|---|---|
+| `musician` | Diğer karakterlerdeki gibi burun kırmızı üçgen. Çocuk gibi duruyor; yetişkin olması isteniyorsa yeniden çizin. Kafa-gövde oranını diğerleriyle eşitleyin. |
+| `bar` | Altında gölge var (oyundaki sürümde kodla kırpıldı); kaynakta silin. Çubuk hafif eğik, dikleştirin. Oyunda renklendirilip farklı boylara uzatıldığı için düz krem kalmalı. |
+| `drum` | Üst yüzey elips (hafif perspektif); düz önden görünüme çevrilebilir. |
+| `bell` | Gövde fazla yuvarlak, çandan çok zil gibi; alt kenarı biraz açılabilir. |
+| `music_bg` | Sol kenardaki çalgılar kadraj dışına taşıp kesiliyor. Tezgâhın altındaki koyu gölge şeridini silin. |
 
 ## Sokak
 
@@ -74,11 +84,12 @@ Görsel boyutunu ve nesnenin kadrajdaki yerini değiştirmeyin; oyundaki yerleş
 |---|---|
 | `shop_bakery` | Açık kapı kanadı perspektifli çizilmiş. Tabeladaki simit soluk, daha okunur yapın. |
 | `shop_market` | Kapının içi mavi; iç mekân gibi durmuyor. Kapı kanadı perspektifli. |
+| `shop_music` | Çatının solunda perspektifli bir çıkıntı var ve kapı kapalı çizilmiş; diğer dükkânlar gibi düz cephe ve açık kapı olmalı. Tabeladaki çan iyi. |
 | `shop_florist` | Sorun yok; tabeladaki çiçek küçük, biraz büyütülebilir. |
 | `house_1`, `house_3`, `house_4` | Sorun yok. |
 | `house_2` | Altında gölge var, silin. |
 | `street_bg` | Çevresinde çerçeve ve kaldırımda bir gölge lekesi var (oyunda kodla kapatılıyor); kaynakta temizleyin. Sokak kaydırılırken görsel yan yana aynalı döşeniyor; sol ve sağ kenarın birbirine uyması iyi olur. |
-| Tüm evler | Gece için pencere ışıkları ayrı katman olarak gerekecek (şu an gece yalnızca tüm sahne kararıyor). |
+| Tüm evler | Gece pencere ışıkları `tools/art/window_lights.py` ile ev görselinden renge göre çıkarılıyor. Bir evin penceresi ya da kadrajı değişirse betikteki kutuları güncelleyip yeniden çalıştırın. Pazar ve çiçekçide kapı boşluğu koyu çizildiği için ışık düz bir dikdörtgen gibi duruyor; kapı içi açık renge çevrilirse daha doğal olur. |
 
 ## Simge
 

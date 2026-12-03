@@ -5,7 +5,8 @@ Godot 4 (2D) ile yazıldı. Proje kuralları ve tasarım ilkeleri için `CLAUDE.
 
 ## Durum
 
-Prototip: mahalle sokağı ve üç oyuncak (Mahalle Fırını, Pazar Tezgâhı, Çiçekçi) Android'de oynanıyor.
+Prototip: mahalle sokağı ve üç ücretsiz oyuncak (Mahalle Fırını, Pazar Tezgâhı, Çiçekçi) Android'de oynanıyor.
+Dördüncü oyuncak (Müzik Dükkânı, ileride "Tam Kutu" ile açılacak) görselleri üretilene kadar yer tutucu şekillerle çalışıyor.
 Satın alma yok, sesler geçici, görsellerde elle son dokunuş yapılmadı (`art/TOUCHUP.md`).
 
 ## Klasörler
@@ -44,6 +45,35 @@ adb install -r build/mahallo-debug.apk
 
 `godot` yerine Godot'nun konsol exe'sinin tam yolunu yazın. APK hiçbir izin istemez.
 
+### Mağaza sürümü (AAB)
+
+Play Store imzalı bir AAB ister; bu, Gradle derlemesiyle üretilir.
+
+1. Derleme şablonunu bir kez kurun: Godot'da Project → Install Android Build Template
+   (`game/android/` oluşur; git'e girmez).
+2. Bir yükleme anahtarı oluşturun ve güvenli bir yerde saklayın. Anahtar dosyası ve parolası
+   asla git'e girmez:
+   ```
+   keytool -genkeypair -v -keystore mahallo-upload.keystore -alias mahallo -keyalg RSA -keysize 2048 -validity 10000
+   ```
+3. Anahtar bilgilerini ortam değişkeni olarak verin ve dışa aktarın:
+   ```
+   GODOT_ANDROID_KEYSTORE_RELEASE_PATH=<tam yol>/mahallo-upload.keystore
+   GODOT_ANDROID_KEYSTORE_RELEASE_USER=mahallo
+   GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=<parola>
+   godot --headless --path game --export-release "Android Release"
+   ```
+   Çıktı: `build/mahallo-release.aab`.
+
+Her mağaza yüklemesinden önce `game/export_presets.cfg` içinde iki ön ayarda da
+`version/code` değerini bir artırın ve `version/name` değerini güncelleyin.
+
+### Kilit önizlemesi
+
+Satın alma henüz bağlı değil; `scripts/store.gd` bir taslak ve her oyuncak açık. Ücretsiz
+olmayan oyuncakların sokakta kilitli nasıl görüneceğini denemek için hata ayıklama
+derlemesinde ebeveyn panelindeki "Kilit önizlemesi" düğmesini kullanın.
+
 ## Görsel üretim akışı
 
 Betikler `tools/.venv` içindeki Python ile çalıştırılır.
@@ -64,7 +94,10 @@ python tools/art/cutout.py art/approved/simit.png
 # 5. Oyuna aktar (arka planlar için --max 1920)
 python tools/art/export.py art/clean/simit.png bakery
 
-# 6. Godot'nun yeni dosyaları görmesi için
+# 6. Sokak evi değiştiyse pencere ışığı katmanlarını yeniden üret (API çağırmaz)
+python tools/art/window_lights.py
+
+# 7. Godot'nun yeni dosyaları görmesi için
 godot --headless --path game --import
 ```
 

@@ -5,3 +5,7 @@ __pycache__/
 game/.godot/
 *.import.tmp
 build/
+game/android/
+*.keystore
+*.jks
+*.aab

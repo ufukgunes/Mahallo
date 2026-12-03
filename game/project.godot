@@ -25,4 +25,5 @@ window/handheld/orientation=4
 [rendering]
 
 renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(1, 0.965, 0.914, 1)

@@ -1,0 +1,1 @@
+One single soft round beret hat, plum purple with a tiny stalk on top, seen flat from the front, empty (nobody wearing it). Flat front view, centered on a flat solid #FF00FF background, generous margin, not cropped. The whole background is one flat pure magenta #FF00FF from edge to edge. The picture contains exactly this one object and nothing else at all. No shadow.

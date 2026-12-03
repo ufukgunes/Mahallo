@@ -6,7 +6,7 @@ const Shop := preload("res://scripts/shop.gd")
 const RoundButton := preload("res://scripts/round_button.gd")
 const NightSky := preload("res://scripts/night_sky.gd")
 
-const WORLD_W := 5060.0
+const WORLD_W := 5660.0
 const GROUND_Y := 890.0
 const ASSETS := "res://assets/street/"
 const Piece := preload("res://scripts/piece.gd")
@@ -20,7 +20,8 @@ const SHOPS := [
 	{"id": "florist", "x": 2860.0, "color": "B9A3C7", "icon": "flower", "asset": "shop_florist", "scene": "res://scenes/toys/florist.tscn"},
 	{"id": "", "x": 3460.0, "color": "F2A999", "asset": "house_3"},
 	{"id": "music", "x": 4060.0, "color": "8CC7E0", "icon": "bell", "asset": "shop_music", "scene": "res://scenes/toys/music.tscn"},
-	{"id": "", "x": 4660.0, "color": "F2A999", "asset": "house_4"},
+	{"id": "tailor", "x": 4660.0, "color": "B9A3C7", "icon": "circle", "asset": "shop_tailor", "scene": "res://scenes/toys/tailor.tscn"},
+	{"id": "", "x": 5260.0, "color": "F2A999", "asset": "house_4"},
 ]
 
 var night := 0.0:  # 0 gündüz, 1 gece
@@ -133,7 +134,12 @@ func _tap(point: Vector2) -> void:
 		shop.wobble()
 		if Bedtime.is_night:
 			Sfx.play("sleep")
-		elif _scenes.has(shop.toy_id) and Store.is_unlocked(shop.toy_id):
+		elif shop.locked:
+			# Kilitli dükkân: yetişkin kapısı açılır; geçilirse Tam Kutu sayfası gelir.
+			Sfx.play("tap")
+			Store.gate_intent = Store.FULL_BOX
+			_leave("res://scenes/parent_gate.tscn")
+		elif _scenes.has(shop.toy_id):
 			Sfx.play("ding")
 			_leave(_scenes[shop.toy_id])
 		else:
@@ -142,6 +148,7 @@ func _tap(point: Vector2) -> void:
 
 
 func _open_gate() -> void:
+	Store.gate_intent = ""
 	_leave("res://scenes/parent_gate.tscn")
 
 

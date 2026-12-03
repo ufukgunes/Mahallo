@@ -4,6 +4,7 @@ extends Control
 ## Masaüstü hata ayıklama derlemesinde: sağ fare tuşunu basılı tut.
 
 const RoundButton := preload("res://scripts/round_button.gd")
+const Piece := preload("res://scripts/piece.gd")
 
 const INK := Color("3D2E2A")
 const HOLD_SECONDS := 2.0
@@ -16,7 +17,10 @@ var _unlocked := false
 var _minutes_label: Label
 var _locks_button: Button
 var _buy_button: Button
+var _revoke_button: Button
 var _box_label: Label
+var _settings: VBoxContainer
+var _box: VBoxContainer
 
 
 func _ready() -> void:
@@ -61,42 +65,82 @@ func _unlock() -> void:
 	_unlocked = true
 	Sfx.play("ding")
 	queue_redraw()
+	_build_settings()
+	_build_box()
+	_change_minutes(0)
+	_refresh_store()
+	# Kilitli bir dükkândan gelindiyse doğrudan Tam Kutu sayfası açılır.
+	_show_box(Store.gate_intent == Store.FULL_BOX)
+	Store.gate_intent = ""
 
+
+func _page() -> VBoxContainer:
 	var box := VBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	box.grow_vertical = Control.GROW_DIRECTION_BOTH
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 48)
+	box.add_theme_constant_override("separation", 44)
 	add_child(box)
+	return box
 
-	box.add_child(_label("Ebeveyn Paneli", 72))
+
+func _row(parent: Control) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 32)
-	box.add_child(row)
+	parent.add_child(row)
+	return row
+
+
+func _build_settings() -> void:
+	_settings = _page()
+	_settings.add_child(_label("Ebeveyn Paneli", 72))
+	var row := _row(_settings)
 	row.add_child(_button("  −  ", _change_minutes.bind(-5)))
 	_minutes_label = _label("", 48)
 	_minutes_label.custom_minimum_size.x = 620.0
-	_minutes_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	row.add_child(_minutes_label)
 	row.add_child(_button("  +  ", _change_minutes.bind(5)))
-	box.add_child(_button("Yeni güne başla", _restart_day))
-	# Satın alma taslağı: gerçek mağaza bağlanana kadar yalnızca hata ayıklama
-	# derlemesinde denenebilir. Fiyat mağazadan gelecek; burada yazılmaz.
-	_box_label = _label("", 36)
-	box.add_child(_box_label)
+	_settings.add_child(_button("Yeni güne başla", _restart_day))
+	_settings.add_child(_button("Tam Kutu", _show_box.bind(true)))
 	if OS.is_debug_build():
-		var row2 := HBoxContainer.new()
-		row2.alignment = BoxContainer.ALIGNMENT_CENTER
-		row2.add_theme_constant_override("separation", 32)
-		box.add_child(row2)
 		_locks_button = _button("", _toggle_locks)
-		row2.add_child(_locks_button)
-		_buy_button = _button("", _toggle_purchase)
-		row2.add_child(_buy_button)
-	_change_minutes(0)
-	_refresh_store()
+		_settings.add_child(_locks_button)
+
+
+## Tam Kutu sayfası. Satın alma taslaktır: gerçek mağaza bağlanana kadar yalnızca hata
+## ayıklama derlemesinde taklit edilir. Fiyat mağazadan gelecek; koda yazılmaz.
+func _build_box() -> void:
+	_box = _page()
+	_box.add_child(_label("Tam Kutu", 72))
+	var toys := _row(_box)
+	for path: String in Store.PAID_TOYS.values():
+		var tex := Piece.tex(path)
+		if tex == null:
+			continue
+		var pic := TextureRect.new()
+		pic.texture = tex
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.custom_minimum_size = Vector2(260, 260)
+		toys.add_child(pic)
+	_box_label = _label("", 40)
+	_box.add_child(_box_label)
+	var row := _row(_box)
+	_buy_button = _button("", _buy)
+	row.add_child(_buy_button)
+	row.add_child(_button("  Satın alımı geri yükle  ", _restore))
+	var back := _row(_box)
+	back.add_child(_button("  Ayarlar  ", _show_box.bind(false)))
+	if OS.is_debug_build():
+		_revoke_button = _button("  Deneme: geri al  ", _revoke)
+		back.add_child(_revoke_button)
+
+
+func _show_box(show_box: bool) -> void:
+	_box.visible = show_box
+	_settings.visible = not show_box
 
 
 func _change_minutes(step: int) -> void:
@@ -112,24 +156,39 @@ func _toggle_locks() -> void:
 	_refresh_store()
 
 
-## Yalnızca hata ayıklama derlemesinde: satın almayı taklit eder ya da geri alır.
-func _toggle_purchase() -> void:
-	if Store.has_full_box():
-		Store.debug_revoke()
-	else:
-		Store.purchase_full_box()
-	Sfx.play("ding")
+func _buy() -> void:
+	if Store.purchase_full_box():
+		Sfx.play("ding")
+	_refresh_store()
+
+
+func _restore() -> void:
+	Sfx.play("ding" if Store.restore() else "tap")
+	_refresh_store()
+
+
+func _revoke() -> void:
+	Store.debug_revoke()
 	_refresh_store()
 
 
 func _refresh_store() -> void:
-	if Store.has_full_box():
+	var owned := Store.has_full_box()
+	if owned:
 		_box_label.text = "Tam Kutu açık: bütün oyuncaklar sizin."
 	else:
-		_box_label.text = "Tam Kutu: yakında. Fırın, Pazar ve Çiçekçi her zaman ücretsiz."
+		_box_label.text = "Bütün oyuncaklar tek seferlik satın almayla açılır.\nAbonelik yok, reklam yok. Fırın, Pazar ve Çiçekçi her zaman ücretsiz."
+	_buy_button.disabled = owned or not Store.can_purchase()
+	if owned:
+		_buy_button.text = "  Satın alındı  "
+	elif Store.can_purchase():
+		_buy_button.text = "  Satın al (deneme)  "
+	else:
+		_buy_button.text = "  Yakında  "
+	if _revoke_button != null:
+		_revoke_button.visible = owned
 	if _locks_button != null:
-		_locks_button.text = "  Kilitler: " + ("açık" if Store.preview_locks else "kapalı") + "  "
-		_buy_button.text = "  Deneme: " + ("satın alımı geri al" if Store.has_full_box() else "Tam Kutu'yu satın al") + "  "
+		_locks_button.text = "  Deneme: kilitler " + ("açık" if Store.preview_locks else "kapalı") + "  "
 
 
 func _restart_day() -> void:

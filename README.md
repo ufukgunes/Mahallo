@@ -6,7 +6,7 @@ Godot 4 (2D) ile yazıldı. Proje kuralları ve tasarım ilkeleri için `CLAUDE.
 ## Durum
 
 Prototip: mahalle sokağı ve üç ücretsiz oyuncak (Mahalle Fırını, Pazar Tezgâhı, Çiçekçi) Android'de oynanıyor.
-Dördüncü oyuncak (Müzik Dükkânı, ileride "Tam Kutu" ile açılacak) görselleri üretilene kadar yer tutucu şekillerle çalışıyor.
+"Tam Kutu" ile açılacak oyuncaklar: Müzik Dükkânı (hazır) ve Terzi (görselleri üretilene kadar yer tutucu şekillerle çalışıyor).
 Satın alma yok, sesler geçici, görsellerde elle son dokunuş yapılmadı (`art/TOUCHUP.md`).
 
 ## Klasörler
@@ -75,7 +75,8 @@ Gelir modeli: Fırın, Pazar ve Çiçekçi kalıcı ücretsiz; diğer oyuncaklar
 ve kilitler varsayılan olarak kapalıdır (her oyuncak açık).
 
 Akışı denemek için hata ayıklama derlemesinde ebeveyn panelinde "Kilitler" düğmesiyle
-kilitleri açın, "Deneme" düğmesiyle satın almayı taklit edin ya da geri alın. Sürüm
+kilitleri açın. Kilitli dükkâna dokunmak yetişkin kapısını açar; kapı geçilince Tam Kutu
+sayfası gelir ve satın alma oradan taklit edilir ya da geri alınır. Sürüm
 derlemesinde bu düğmeler görünmez ve taklit satın alma çalışmaz.
 
 ## Görsel üretim akışı

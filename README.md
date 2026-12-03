@@ -5,7 +5,7 @@ Godot 4 (2D) ile yazıldı. Proje kuralları ve tasarım ilkeleri için `CLAUDE.
 
 ## Durum
 
-Prototip: mahalle sokağı ve iki oyuncak (Mahalle Fırını, Pazar Tezgâhı) Android'de oynanıyor.
+Prototip: mahalle sokağı ve üç oyuncak (Mahalle Fırını, Pazar Tezgâhı, Çiçekçi) Android'de oynanıyor.
 Satın alma yok, sesler geçici, görsellerde elle son dokunuş yapılmadı (`art/TOUCHUP.md`).
 
 ## Klasörler

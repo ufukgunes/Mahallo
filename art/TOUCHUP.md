@@ -57,12 +57,24 @@ Görsel boyutunu ve nesnenin kadrajdaki yerini değiştirmeyin; oyundaki yerleş
 | `scale_base`, `scale_pan` | Sorun yok. |
 | `market_bg` | Çevresinde krem çerçeve var (oyunda kırpılıyor). Tezgâhın üst yüzeyi perspektifli; düz önden görünüme çevirin. Tezgâh altındaki gölge silinebilir. |
 
+## Çiçekçi
+
+| Görsel | Düzeltme |
+|---|---|
+| `florist` | Diğer karakterlerdeki gibi burun kırmızı üçgen; kılavuz "nokta ya da hiç" diyor. Kafa-gövde oranını diğerleriyle eşitleyin. |
+| `flower_red`, `flower_yellow`, `flower_plum` | Üç çiçeğin sap uzunluğu ve yaprak yeri aynı olmalı; saksıda ve vazoda yan yana duruyorlar. |
+| `sprout` | Model çevresine beyaz çerçeve çizdi; oyundaki sürüm ortası kırpılarak alındı. Kaynakta çerçeveyi silip macenta zemine oturtun. |
+| `bud` | Üç saksı için tek tomurcuk görseli var; çiçek rengine göre üç ayrı tomurcuk (kırmızı, sarı, mor) çizilirse büyüme daha anlaşılır olur. |
+| `pot`, `watering_can`, `vase` | Saksıda hafif hacim gölgesi var; düzleştirin. Diğerlerinde sorun yok. |
+| `florist_bg` | Tezgâhın altında gri bir gölge şeridi ve krem zemin bandı var; gölgeyi silin. Sağ yarı etkileşim için boş kalmalı. |
+
 ## Sokak
 
 | Görsel | Düzeltme |
 |---|---|
 | `shop_bakery` | Açık kapı kanadı perspektifli çizilmiş. Tabeladaki simit soluk, daha okunur yapın. |
 | `shop_market` | Kapının içi mavi; iç mekân gibi durmuyor. Kapı kanadı perspektifli. |
+| `shop_florist` | Sorun yok; tabeladaki çiçek küçük, biraz büyütülebilir. |
 | `house_1`, `house_3`, `house_4` | Sorun yok. |
 | `house_2` | Altında gölge var, silin. |
 | `street_bg` | Çevresinde çerçeve ve kaldırımda bir gölge lekesi var (oyunda kodla kapatılıyor); kaynakta temizleyin. Sokak kaydırılırken görsel yan yana aynalı döşeniyor; sol ve sağ kenarın birbirine uyması iyi olur. |

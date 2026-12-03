@@ -13,6 +13,19 @@ const TONES := {
 	"night_a": [392.0, 1.6],
 	"night_b": [329.63, 1.6],
 	"sleep": [261.63, 1.6],
+	# Müzik dükkânı: pentatonik ksilofon, davul, çanlar.
+	"n0": [523.25, 0.9],
+	"n1": [587.33, 0.9],
+	"n2": [659.25, 0.9],
+	"n3": [783.99, 0.9],
+	"n4": [880.0, 0.9],
+	"n5": [1046.5, 0.9],
+	"n6": [1174.66, 0.9],
+	"n7": [1318.51, 0.9],
+	"drum": [110.0, 0.35],
+	"b0": [1567.98, 1.4],
+	"b1": [1760.0, 1.4],
+	"b2": [2093.0, 1.4],
 }
 
 var _players: Dictionary = {}
@@ -32,6 +45,13 @@ func play(id: String) -> void:
 	if player == null or player.playing:
 		return
 	player.play()
+
+
+## Çalgılar için: ses çalıyorsa baştan başlar (yine üst üste binmez).
+func strike(id: String) -> void:
+	var player: AudioStreamPlayer = _players.get(id)
+	if player != null:
+		player.play()
 
 
 func _tone(freq: float, dur: float) -> AudioStreamWAV:

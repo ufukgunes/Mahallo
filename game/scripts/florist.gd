@@ -16,9 +16,9 @@ const CAN_HOME := Vector2(560, 850)
 const POT_Y := 815.0  # saksı tabanı; saksılar tezgâhın üstünde durur
 const POT_SIZE := Vector2(210, 180)
 const POTS := [
-	{"x": 860.0, "color": "E5624B", "asset": "flower_red"},
-	{"x": 1130.0, "color": "F4C95D", "asset": "flower_yellow"},
-	{"x": 1400.0, "color": "7A5C8E", "asset": "flower_plum"},
+	{"x": 860.0, "color": "E5624B", "asset": "flower_red", "bud": "bud_red"},
+	{"x": 1130.0, "color": "F4C95D", "asset": "flower_yellow", "bud": "bud_yellow"},
+	{"x": 1400.0, "color": "7A5C8E", "asset": "flower_plum", "bud": "bud_plum"},
 ]
 const BLOOM := 3  # çiçeğin açtığı aşama (0 toprak, 1 filiz, 2 tomurcuk)
 const BLOOM_RADIUS := 175.0
@@ -36,7 +36,7 @@ var _bg: Texture2D
 var _pot: Texture2D
 var _vase: Texture2D
 var _sprout: Texture2D
-var _bud: Texture2D
+var _buds: Array[Texture2D] = []  # saksı sırasına göre; çiçeğin rengini önceden gösterir
 var _florist: Node2D
 var _can: Piece
 var _front: Node2D  # tezgâh, filizler, damlalar: nesnelerin arkasında
@@ -53,7 +53,9 @@ func _ready() -> void:
 	_pot = Piece.tex(ASSETS + "pot.png")
 	_vase = Piece.tex(ASSETS + "vase.png")
 	_sprout = Piece.tex(ASSETS + "sprout.png")
-	_bud = Piece.tex(ASSETS + "bud.png")
+	for d: Dictionary in POTS:
+		var bud := Piece.tex(ASSETS + String(d["bud"]) + ".png")
+		_buds.append(bud if bud != null else Piece.tex(ASSETS + "bud.png"))
 	_add_camera()
 
 	_florist = Character.new()
@@ -212,7 +214,7 @@ func _draw_front() -> void:
 			1:
 				_plant(_sprout, base, 110.0, 70.0, color, false)
 			2:
-				_plant(_bud, base, 190.0, 150.0, color, true)
+				_plant(_buds[i], base, 190.0, 150.0, color, true)
 			BLOOM:
 				# Yer tutucu çiçeğin sapı yoktur; saksıdayken sap burada çizilir.
 				var bloom: Piece = _blooms[i]

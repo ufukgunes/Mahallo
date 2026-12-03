@@ -6,7 +6,7 @@ const Shop := preload("res://scripts/shop.gd")
 const RoundButton := preload("res://scripts/round_button.gd")
 const NightSky := preload("res://scripts/night_sky.gd")
 
-const WORLD_W := 4460.0
+const WORLD_W := 5060.0
 const GROUND_Y := 890.0
 const ASSETS := "res://assets/street/"
 const Piece := preload("res://scripts/piece.gd")
@@ -19,7 +19,8 @@ const SHOPS := [
 	{"id": "market", "x": 2240.0, "color": "8DB36B", "icon": "circle", "asset": "shop_market", "scene": "res://scenes/toys/market.tscn"},
 	{"id": "florist", "x": 2860.0, "color": "B9A3C7", "icon": "flower", "asset": "shop_florist", "scene": "res://scenes/toys/florist.tscn"},
 	{"id": "", "x": 3460.0, "color": "F2A999", "asset": "house_3"},
-	{"id": "", "x": 4060.0, "color": "F2A999", "asset": "house_4"},
+	{"id": "music", "x": 4060.0, "color": "8CC7E0", "icon": "bell", "asset": "shop_music", "scene": "res://scenes/toys/music.tscn"},
+	{"id": "", "x": 4660.0, "color": "F2A999", "asset": "house_4"},
 ]
 
 var night := 0.0:  # 0 gündüz, 1 gece
@@ -57,6 +58,8 @@ func _ready() -> void:
 		shop.wall = Color(String(d["color"]))
 		shop.icon = d.get("icon", "")
 		shop.texture = Piece.tex(ASSETS + String(d.get("asset", "")) + ".png")
+		shop.lights = Piece.tex(ASSETS + String(d.get("asset", "")) + "_lights.png")
+		shop.locked = d.has("scene") and not Store.is_unlocked(d["id"])
 		shop.position = Vector2(d["x"], GROUND_Y)
 		add_child(shop)
 		_shops.append(shop)

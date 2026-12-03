@@ -14,6 +14,7 @@ var _touches: Dictionary = {}
 var _held := 0.0
 var _unlocked := false
 var _minutes_label: Label
+var _locks_button: Button
 
 
 func _ready() -> void:
@@ -79,6 +80,12 @@ func _unlock() -> void:
 	row.add_child(_minutes_label)
 	row.add_child(_button("  +  ", _change_minutes.bind(5)))
 	box.add_child(_button("Yeni güne başla", _restart_day))
+	# Satın alma taslağı: gerçek mağaza bağlanana kadar yalnızca bilgi verir.
+	box.add_child(_label("Tam Kutu: yakında. Fırın, Pazar ve Çiçekçi her zaman ücretsiz.", 36))
+	if OS.is_debug_build():
+		_locks_button = _button("", _toggle_locks)
+		box.add_child(_locks_button)
+		_toggle_locks(false)
 	_change_minutes(0)
 
 
@@ -87,6 +94,13 @@ func _change_minutes(step: int) -> void:
 	Save.data["settings"]["bedtime_minutes"] = minutes
 	Save.save_game()
 	_minutes_label.text = "Uyku vakti: " + ("kapalı" if minutes == 0 else "%d dk sonra" % minutes)
+
+
+## Yalnızca hata ayıklama derlemesinde: kilitli dükkân görünümünü dener.
+func _toggle_locks(flip := true) -> void:
+	if flip:
+		Store.preview_locks = not Store.preview_locks
+	_locks_button.text = "Kilit önizlemesi: " + ("açık" if Store.preview_locks else "kapalı")
 
 
 func _restart_day() -> void:

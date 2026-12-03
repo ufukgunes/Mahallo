@@ -8,7 +8,7 @@ const ROOF := 170.0
 
 var toy_id := ""
 var wall := Color("F4C95D")
-var icon := ""  # "ring" (fırın) | "circle" (pazar) | ""
+var icon := ""  # yer tutucu tabela: "ring" (fırın) | "flower" | "bell" | diğer: domates
 ## Atanırsa yer tutucu yerine çizilir (DRAW_W genişliğinde, tabana oturur).
 var texture: Texture2D = null
 const DRAW_W := 480.0
@@ -20,7 +20,16 @@ var lights_on := true:
 var glow := 0.0:
 	set(v):
 		glow = v
-		self_modulate = Color.WHITE.lerp(LIT, v)
+		if lights == null:
+			self_modulate = Color.WHITE.lerp(LIT, v)  # ışık katmanı yoksa evin tamamı aydınlanır
+		queue_redraw()
+## Pencere ışığı katmanı (görselle aynı boyutta, saydam zeminli). tools/art/window_lights.py üretir.
+var lights: Texture2D = null
+## Kilitli oyuncak: soluk görünür, üstünde yazısız bir kilit rozeti durur.
+var locked := false:
+	set(v):
+		locked = v
+		queue_redraw()
 var asleep := false
 ## Uyku baloncuklarının ilerleyişi (0..1, döner).
 var bubbles := 0.0:
@@ -73,7 +82,12 @@ func _tex_rect() -> Rect2:
 
 func _draw() -> void:
 	if texture != null:
-		draw_texture_rect(texture, _tex_rect(), false)
+		draw_texture_rect(texture, _tex_rect(), false, Color(0.82, 0.82, 0.86) if locked else Color.WHITE)
+		if lights != null and glow > 0.0:
+			# Parlak renk: gece karartmasının altında sıcak sarı görünür.
+			draw_texture_rect(lights, _tex_rect(), false, Color(2.6, 2.3, 1.7, glow))
+		if locked:
+			_draw_lock(Vector2(0.0, -_tex_rect().size.y * 0.42))
 		if asleep:
 			_draw_bubbles()
 		return
@@ -100,11 +114,28 @@ func _draw() -> void:
 			for k in 5:
 				draw_circle(Vector2(0, -H - 20.0) + Vector2.from_angle(TAU * k / 5.0) * 30.0, 20.0, Color("7A5C8E"))
 			draw_circle(Vector2(0, -H - 20.0), 16.0, Color("F4C95D"))
+		elif icon == "bell":
+			draw_circle(Vector2(0, -H - 24.0), 40.0, Color("F4C95D"))
+			draw_circle(Vector2(0, -H + 20.0), 12.0, Color("C98A4B"))
 		elif icon == "ring":
 			draw_arc(Vector2(0, -H - 20.0), 34.0, 0.0, TAU, 32, Color("C98A4B"), 26.0, true)
 		else:
 			draw_circle(Vector2(0, -H - 20.0), 42.0, Color("E5624B"))
 			draw_circle(Vector2(0, -H - 62.0), 10.0, Color("8DB36B"))
+	if locked:
+		_draw_lock(Vector2(0.0, -H * 0.3))
+	if asleep:
+		_draw_bubbles()
+
+
+## Yazısız kilit rozeti: krem daire içinde küçük bir asma kilit.
+func _draw_lock(c: Vector2) -> void:
+	draw_circle(c, 74.0, INK)
+	draw_circle(c, 68.0, Color("FFF6E9"))
+	draw_arc(c + Vector2(0.0, -12.0), 22.0, PI, TAU, 16, INK, 10.0, true)
+	draw_rect(Rect2(c.x - 34.0, c.y - 12.0, 68.0, 52.0), INK)
+	draw_rect(Rect2(c.x - 28.0, c.y - 6.0, 56.0, 40.0), Color("F4C95D"))
+	draw_circle(c + Vector2(0.0, 12.0), 8.0, INK)
 
 
 func _framed(rect: Rect2, fill: Color) -> void:

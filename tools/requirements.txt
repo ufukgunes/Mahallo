@@ -1,0 +1,6 @@
+google-genai
+python-dotenv
+pillow
+# İsteğe bağlı (bkz. CLAUDE.md §5):
+# rembg
+# vtracer

@@ -1,0 +1,32 @@
+; Mahallo — Godot 4 (2D) projesi. Bu klasörde ağ kodu bulunmaz.
+
+config_version=5
+
+[application]
+
+config/name="Mahallo"
+run/main_scene="res://scenes/street.tscn"
+
+[autoload]
+
+Save="*res://scripts/save.gd"
+Store="*res://scripts/store.gd"
+Sfx="*res://scripts/sfx.gd"
+Bedtime="*res://scripts/bedtime.gd"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
+[rendering]
+
+renderer/rendering_method="mobile"
+environment/defaults/default_clear_color=Color(1, 0.965, 0.914, 1)

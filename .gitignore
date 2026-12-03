@@ -1,0 +1,6 @@
+.env
+art/raw/
+__pycache__/
+.venv/
+game/.godot/
+*.import.tmp

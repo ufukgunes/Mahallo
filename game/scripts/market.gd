@@ -1,10 +1,9 @@
-extends Node2D
+extends "res://scripts/toy_base.gd"
 ## Pazar Tezgâhı: meyve-sebzeleri kasalara diz, teraziye koy, sepete at.
 ## Yanlış yer yok; her bırakış bir tepki alır. Rengi tutan kasa ekstra çınlar.
 
 const Piece := preload("res://scripts/piece.gd")
 const Balance := preload("res://scripts/balance.gd")
-const RoundButton := preload("res://scripts/round_button.gd")
 
 const INK := Color("3D2E2A")
 ## group: eşleşen kasanın sırası
@@ -27,7 +26,6 @@ const ASSETS := "res://assets/market/"
 const AWNING_H := 240.0
 
 var _balance: Node2D
-var _home: Node2D
 var _crate: Texture2D
 var _bg: Texture2D
 var _basket: Texture2D
@@ -39,9 +37,7 @@ func _ready() -> void:
 	_bg = Piece.tex(ASSETS + "market_bg.png")
 	_basket = Piece.tex(ASSETS + "basket.png")
 	_crate = Piece.tex(ASSETS + "crate.png")
-	var cam := Camera2D.new()
-	cam.position = Vector2(960, 540)
-	add_child(cam)
+	_add_camera()
 
 	_balance = Balance.new()
 	_balance.position = BALANCE_POS
@@ -62,15 +58,9 @@ func _ready() -> void:
 		p.dropped.connect(_on_dropped)
 		add_child(p)
 
-	_home = RoundButton.new()
-	_home.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/street.tscn"))
-	add_child(_home)
-	_place_home()
+	_add_home_button()
 
 	_collected = int(Save.get_toy("market", "collected", 0))
-	get_viewport().size_changed.connect(func() -> void:
-		_place_home()
-		queue_redraw())
 
 
 func _crate_rect(index: int) -> Rect2:
@@ -130,18 +120,6 @@ func _to_basket(p: Piece) -> void:
 		p.position = p.get_meta("home")
 		p.draggable = true
 		p.appear())
-
-
-## Ev düğmesi her ekran oranında sol üst köşede durur.
-func _place_home() -> void:
-	var view := get_viewport_rect().size
-	_home.position = Vector2(960.0 - maxf(1920.0, view.x) / 2.0 + 110.0, 540.0 - maxf(1080.0, view.y) / 2.0 + 110.0)
-
-
-## Arka planın çizileceği alan: 16:9'dan geniş ekranlarda yatayda yayılır.
-func _bg_rect() -> Rect2:
-	var w := maxf(1920.0, get_viewport_rect().size.x)
-	return Rect2(960.0 - w / 2.0, 0.0, w, 1080.0)
 
 
 func _draw() -> void:

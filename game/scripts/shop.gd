@@ -57,7 +57,11 @@ func _draw() -> void:
 		_framed(Rect2(-190, -280, 380, 50), Color("FFF6E9"))
 		draw_circle(Vector2(0, -H - 20.0), 78.0, INK)
 		draw_circle(Vector2(0, -H - 20.0), 72.0, Color("FFF6E9"))
-		if icon == "ring":
+		if icon == "flower":
+			for k in 5:
+				draw_circle(Vector2(0, -H - 20.0) + Vector2.from_angle(TAU * k / 5.0) * 30.0, 20.0, Color("7A5C8E"))
+			draw_circle(Vector2(0, -H - 20.0), 16.0, Color("F4C95D"))
+		elif icon == "ring":
 			draw_arc(Vector2(0, -H - 20.0), 34.0, 0.0, TAU, 32, Color("C98A4B"), 26.0, true)
 		else:
 			draw_circle(Vector2(0, -H - 20.0), 42.0, Color("E5624B"))

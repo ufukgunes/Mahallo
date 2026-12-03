@@ -11,9 +11,9 @@ const ASSETS := "res://assets/florist/"
 const INK := Color("3D2E2A")
 const LEAF := Color("8DB36B")
 const WATER := Color("8CC7E0")
-const COUNTER_Y := 734.0
+const COUNTER_Y := 757.0
 const CAN_HOME := Vector2(560, 850)
-const POT_Y := 790.0  # saksı tabanı; saksılar tezgâhın üstünde durur
+const POT_Y := 815.0  # saksı tabanı; saksılar tezgâhın üstünde durur
 const POT_SIZE := Vector2(210, 180)
 const POTS := [
 	{"x": 860.0, "color": "E5624B", "asset": "flower_red"},
@@ -21,7 +21,7 @@ const POTS := [
 	{"x": 1400.0, "color": "7A5C8E", "asset": "flower_plum"},
 ]
 const BLOOM := 3  # çiçeğin açtığı aşama (0 toprak, 1 filiz, 2 tomurcuk)
-const BLOOM_RADIUS := 120.0
+const BLOOM_RADIUS := 175.0
 const VASE := Vector2(1700, 880)  # vazo tabanı
 const VASE_SIZE := Vector2(230, 270)
 const VASE_FULL := 5
@@ -59,7 +59,7 @@ func _ready() -> void:
 	_florist = Character.new()
 	_florist.body_color = Color("8DB36B")
 	_florist.texture = Piece.tex(ASSETS + "florist.png")
-	_florist.position = Vector2(250, 540)
+	_florist.position = Vector2(250, 585)
 	add_child(_florist)
 
 	_front = Node2D.new()
@@ -73,7 +73,7 @@ func _ready() -> void:
 	_can = Piece.new()
 	_can.shape = "boat"
 	_can.color = WATER
-	_can.radius = 110.0
+	_can.radius = 140.0
 	_can.texture = Piece.tex(ASSETS + "watering_can.png")
 	_can.position = CAN_HOME
 	_can.z_index = 6
@@ -94,7 +94,7 @@ func _pot_top(index: int) -> Vector2:
 
 
 func _bloom_home(index: int) -> Vector2:
-	return _pot_top(index) + Vector2(0.0, -BLOOM_RADIUS + 50.0)
+	return _pot_top(index) + Vector2(0.0, -BLOOM_RADIUS + 70.0)
 
 
 func _on_can_dropped(_p: Piece) -> void:
@@ -162,7 +162,7 @@ func _to_vase(p: Piece, index: int) -> void:
 	var slot := _in_vase.size() - (VASE_FULL - 1) / 2.0  # -2 .. 2
 	_in_vase.append(p)
 	var t := create_tween()
-	t.tween_property(p, "position", VASE + Vector2(slot * 48.0, -VASE_SIZE.y - 30.0 + absf(slot) * 22.0), 0.5).set_trans(Tween.TRANS_SINE)
+	t.tween_property(p, "position", VASE + Vector2(slot * 52.0, -VASE_SIZE.y - 80.0 + absf(slot) * 24.0), 0.5).set_trans(Tween.TRANS_SINE)
 	t.parallel().tween_property(p, "rotation", slot * 0.2, 0.5)
 	Sfx.play("pop")
 	if _in_vase.size() == VASE_FULL:
@@ -190,7 +190,7 @@ func _bouquet_done() -> void:
 
 ## Arka: duvar (ve varsa arka plan görseli). Çiçekçi bunun önünde durur.
 func _draw() -> void:
-	draw_rect(Rect2(-4000, -4000, 9920, 9000), Color("EAF4F1"))
+	draw_rect(Rect2(-4000, -4000, 9920, 9000), Color("DFF1F4"))
 	if _bg != null:
 		draw_texture_rect(_bg, _bg_rect(), false)
 
@@ -198,7 +198,7 @@ func _draw() -> void:
 ## Tezgâh, büyüyen filizler ve su damlaları.
 func _draw_front() -> void:
 	_front.draw_rect(Rect2(-4000, COUNTER_Y, 9920, 220), Color("D49A58"))
-	_front.draw_rect(Rect2(-4000, COUNTER_Y + 180, 9920, 4000), Color("B87438"))
+	_front.draw_rect(Rect2(-4000, COUNTER_Y + 190, 9920, 4000), Color("FBF3E2"))
 	if _bg != null:
 		var k := _bg.get_size().y / 1080.0
 		var area := _bg_rect()
@@ -220,7 +220,7 @@ func _draw_front() -> void:
 					_front.draw_line(base, bloom.position, LEAF, 12.0, true)
 
 	if _pouring >= 0:
-		var from := _can.position + Vector2(130, 30)
+		var from := _can.position + Vector2(150, 40)
 		var to := _pot_top(_pouring) + Vector2(0, 10)
 		for k in 3:
 			var phase := fmod(drops + k / 3.0, 1.0)

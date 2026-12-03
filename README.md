@@ -28,6 +28,10 @@ Satın alma yok, sesler geçici, görsellerde elle son dokunuş yapılmadı (`ar
 
 Godot'yu açın, `game/project.godot` dosyasını içe aktarın ve F5'e basın.
 
+Uyku vakti: ebeveyn panelinde ayarlanan süre dolunca ekran yumuşakça kararır, sokakta
+akşam olur, evler tek tek uyur ve kapanış ekranı gelir. Yeni gün ebeveyn panelinden ya da
+uygulama yeniden açılınca başlar.
+
 Masaüstünde yetişkin kapısını denemek için sağ fare tuşunu 2 saniye basılı tutun
 (cihazda: üç parmakla 2 saniye).
 

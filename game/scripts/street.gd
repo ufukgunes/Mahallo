@@ -4,6 +4,7 @@ extends Node2D
 
 const Shop := preload("res://scripts/shop.gd")
 const RoundButton := preload("res://scripts/round_button.gd")
+const NightSky := preload("res://scripts/night_sky.gd")
 
 const WORLD_W := 4460.0
 const GROUND_Y := 890.0
@@ -25,11 +26,16 @@ var night := 0.0:  # 0 gündüz, 1 gece
 	set(v):
 		night = v
 		_tint.color = Color.WHITE.lerp(NIGHT_TINT, v)
-		queue_redraw()
+		_sky.dusk = v
+		for shop: Node2D in _shops:
+			if not shop.asleep:
+				shop.glow = v
 
 var _bg: Texture2D
 var _cam: Camera2D
 var _tint: CanvasModulate
+var _sky: Node2D
+var _closed := false  # kapanış ekranı açık
 var _shops: Array = []
 var _scenes: Dictionary = {}
 var _pressed := false
@@ -57,7 +63,13 @@ func _ready() -> void:
 		if d.has("scene"):
 			_scenes[d["id"]] = d["scene"]
 
+	var sky_layer := CanvasLayer.new()
+	add_child(sky_layer)
+	_sky = NightSky.new()
+	sky_layer.add_child(_sky)
+
 	var layer := CanvasLayer.new()
+	layer.layer = 2
 	add_child(layer)
 	var gear := RoundButton.new()
 	gear.icon = "gear"
@@ -68,16 +80,29 @@ func _ready() -> void:
 	layer.add_child(gear)
 
 	if Bedtime.is_night:
-		_fall_asleep()
+		fall_asleep()
 
 
-func _fall_asleep() -> void:
-	Sfx.play("sleep")
+## Akşam olur, evler tek tek uyur, sonra kapanış ekranı gelir.
+func fall_asleep() -> void:
+	if night > 0.0:
+		return
+	Sfx.play("night_a")
 	var t := create_tween()
 	t.tween_property(self, "night", 1.0, 4.0).set_trans(Tween.TRANS_SINE)
+	t.tween_interval(1.0)
+	for shop: Node2D in _shops:
+		t.tween_callback(func() -> void:
+			shop.sleep()
+			Sfx.play("tap"))
+		t.tween_interval(0.9)
+	t.tween_interval(1.0)
 	t.tween_callback(func() -> void:
-		for shop: Node2D in _shops:
-			shop.lights_on = false)
+		_closed = true
+		Sfx.play("night_a"))
+	t.tween_property(_sky, "closing", 1.0, 4.0).set_trans(Tween.TRANS_SINE)
+	t.parallel().tween_callback(Sfx.play.bind("night_b")).set_delay(1.4)
+	t.parallel().tween_callback(Sfx.play.bind("sleep")).set_delay(2.8)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -91,7 +116,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_pressed = false
 			if _moved < TAP_SLOP:
 				_tap(make_input_local(event).position)
-	elif event is InputEventMouseMotion and _pressed:
+	elif event is InputEventMouseMotion and _pressed and not _closed:
 		_moved += absf(event.relative.x)
 		var half := get_viewport_rect().size.x / 2.0
 		_cam.position.x = clampf(_cam.position.x - event.relative.x, half, maxf(half, WORLD_W - half))
@@ -147,6 +172,3 @@ func _draw() -> void:
 		draw_rect(Rect2(left, -4000.0, wide, 4000.0 + GROUND_Y), Color("BFE0EC"))
 		draw_rect(Rect2(left, GROUND_Y, wide, 110.0), Color("EADBC2"))
 		draw_rect(Rect2(left, GROUND_Y + 110.0, wide, 4000.0), Color("C9B79C"))
-	if night > 0.0:
-		var moon := _cam.position + Vector2(560.0, -360.0)
-		draw_circle(moon, 90.0, Color(2.7, 2.5, 1.5, night))  # parlak: CanvasModulate karartmasını dengeler

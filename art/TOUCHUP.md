@@ -1,0 +1,76 @@
+# Elle Son Dokunuş Listesi
+
+Mahallo'nun görselleri yapay zekâ ile üretildi ve henüz hiçbiri elle düzeltilmedi.
+Bu liste, her görselde yapılması gereken düzeltmeleri toplar. Stil kuralları için
+`art/STYLE.md` dosyasına bakın.
+
+## Nasıl çalışılır
+
+1. Kaynak dosyayı `art/approved/<ad>.png` altından açın (macenta arka planlı özgün hâl).
+2. Düzeltmeyi yapın ve aynı adla kaydedin. Nesnelerde arka plan düz macenta (#FF00FF)
+   kalmalı; arka plan sahnelerinde kenardan kenara dolu olmalı.
+3. Bitince haber verin; arka plan silme ve oyuna aktarma betiklerle yapılır
+   (bkz. kökteki `README.md`).
+
+Görsel boyutunu ve nesnenin kadrajdaki yerini değiştirmeyin; oyundaki yerleşim buna göre ayarlı.
+
+## Hepsi için geçerli
+
+- Renkleri paletteki sekiz renge ve tonlarına çekin; palet dışı tonlar özellikle
+  gölgelendirmelerde ve geçişlerde var.
+- Kontur kalınlığını eşitleyin (koyu kahve #3D2E2A, yaklaşık 3 px). Görseller arasında
+  kalınlık değişiyor.
+- Parlama, degrade ve hacim veren gölgeleri kaldırın; stil düz renk alanı istiyor.
+- Her görsele en az birkaç özgün ayrıntı ekleyin (telif açısından önemli).
+
+## Karakterler
+
+| Görsel | Düzeltme |
+|---|---|
+| `baker` | Burun küçük kırmızı üçgen; kılavuz "nokta ya da hiç" diyor. |
+| `customer_1` (nine) | Aynı burun. Başörtüsünün üstündeki beyaz yuvarlak belirsiz; saç topuzu mu kep mi, netleştirin. |
+| `customer_2` (kız) | Aynı burun. |
+| `customer_3` (adam) | Aynı burun; bıyıkla çakışıyor. |
+| Hepsi | Kafa-gövde oranı kılavuzdakinden (1:1.2) büyük; karakterler arasında eşitleyin. Animasyon için kol ve kafa ileride ayrı parça olarak gerekecek. |
+
+## Fırın
+
+| Görsel | Düzeltme |
+|---|---|
+| `simit` | Kenar boşluğu dar; sorun değil ama susamlar çok düzenli, biraz dağıtılabilir. |
+| `pide` | Sorun yok; peynirdeki sarı çizgiler sadeleştirilebilir. |
+| `dough` | Hafif hacim gölgesi var; düzleştirin. |
+| `oven` | Ağızdaki turuncu ışıltı degrade; düz iki tona indirin. Oyunda parlama ayrıca bindiriliyor. |
+| `bakery_bg` | Sol kenardaki ekmekler kadraj dışına taşıp kesiliyor. Tezgâhın altında üç yatay çizgi var; sadeleştirilebilir. |
+
+## Pazar
+
+| Görsel | Düzeltme |
+|---|---|
+| `tomato` | Belirgin parlama ve hacim gölgesi; diğer meyvelerden daha "parlak" duruyor. Altında koyu macenta gölge var, silin. |
+| `orange` | Model turuncu üretemedi (palette yok). Oyundaki sürümün rengi kodla kaydırıldı; kaynakta rengi elle turuncuya çevirin ve alttaki gölgeyi silin. Palete bir turuncu eklemek de düşünülebilir. |
+| `apple`, `pepper`, `eggplant` | Sorun yok; biberde hafif doku lekesi var. |
+| `banana` | Hafif parlama şeridi; düzleştirin. Altında gölge var, silin. |
+| `basket` | Örgü aralarında renkli (yeşil, sarı, mavi) kareler var; bilinçli değilse kahve tonuna çevirin. |
+| `crate` | Arka kenarı görünüyor (hafif perspektif); düz önden görünüme çevirin. |
+| `scale_beam` | Kol kalın çizilmiş; oyunda dikeyde sıkıştırılarak inceltiliyor ve ortadaki topuz basık görünüyor. İnce bir kol olarak yeniden çizin. |
+| `scale_base`, `scale_pan` | Sorun yok. |
+| `market_bg` | Çevresinde krem çerçeve var (oyunda kırpılıyor). Tezgâhın üst yüzeyi perspektifli; düz önden görünüme çevirin. Tezgâh altındaki gölge silinebilir. |
+
+## Sokak
+
+| Görsel | Düzeltme |
+|---|---|
+| `shop_bakery` | Açık kapı kanadı perspektifli çizilmiş. Tabeladaki simit soluk, daha okunur yapın. |
+| `shop_market` | Kapının içi mavi; iç mekân gibi durmuyor. Kapı kanadı perspektifli. |
+| `house_1`, `house_3`, `house_4` | Sorun yok. |
+| `house_2` | Altında gölge var, silin. |
+| `street_bg` | Çevresinde çerçeve ve kaldırımda bir gölge lekesi var (oyunda kodla kapatılıyor); kaynakta temizleyin. Sokak kaydırılırken görsel yan yana aynalı döşeniyor; sol ve sağ kenarın birbirine uyması iyi olur. |
+| Tüm evler | Gece için pencere ışıkları ayrı katman olarak gerekecek (şu an gece yalnızca tüm sahne kararıyor). |
+
+## Simge
+
+| Görsel | Düzeltme |
+|---|---|
+| `icon_house` | Sorun yok. Mağaza için 1024 px sürümü bu kaynaktan üretilecek. |
+| `icon_simit` | Kullanılmıyor (yedek konsept). |

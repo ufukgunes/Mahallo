@@ -129,4 +129,4 @@ func _draw() -> void:
 	draw_rect(Rect2(left, GROUND_Y + 110.0, wide, 4000.0), Color("C9B79C"))
 	if night > 0.0:
 		var moon := _cam.position + Vector2(560.0, -360.0)
-		draw_circle(moon, 90.0, Color(2.7, 2.5, 1.5, night)  # CanvasModulate karartmasını dengeler)
+		draw_circle(moon, 90.0, Color(2.7, 2.5, 1.5, night))  # parlak: CanvasModulate karartmasını dengeler

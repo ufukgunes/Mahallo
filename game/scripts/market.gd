@@ -74,7 +74,7 @@ func _process(_delta: float) -> void:
 	for side: int in _pans:
 		var items: Array = _pans[side]
 		for i in items.size():
-			var offset := Vector2((i - (items.size() - 1) / 2.0) * 80.0, -75.0)
+			var offset := Vector2((i - (items.size() - 1) / 2.0) * 105.0, -75.0)
 			items[i].position = _balance.position + _balance.pan_pos(side) + offset
 
 
@@ -90,7 +90,7 @@ func _on_dropped(p: Piece) -> void:
 		_to_basket(p)
 		return
 	for side: int in _pans:
-		if pos.distance_to(_balance.position + _balance.pan_pos(side)) < 160.0 and _pans[side].size() < 3:
+		if pos.distance_to(_balance.position + _balance.pan_pos(side)) < 160.0 and _pans[side].size() < 2:
 			_pans[side].append(p)
 			_retilt()
 			Sfx.play("pop")

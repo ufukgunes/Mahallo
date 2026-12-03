@@ -23,6 +23,7 @@ const OVEN_SIZE := Vector2(520, 468)
 const CUSTOMER := Vector2(1730, 540)
 const BAKE_SECONDS := 3.0
 const MAX_PIECES := 6
+const CUSTOMER_COUNT := 3
 const CUSTOMER_COLORS := ["8CC7E0", "8DB36B", "7A5C8E", "E5624B", "F4C95D"]
 
 var oven_glow := 0.0:
@@ -162,6 +163,7 @@ func _give(p: Piece) -> void:
 
 func _next_customer() -> void:
 	_customer.body_color = Color(String(CUSTOMER_COLORS[_served % CUSTOMER_COLORS.size()]))
+	_customer.texture = Piece.tex(ASSETS + "customer_%d.png" % (_served % CUSTOMER_COUNT + 1))
 	create_tween().tween_property(_customer, "modulate:a", 1.0, 0.6)
 
 

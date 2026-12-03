@@ -10,7 +10,10 @@ var body_color := Color("8CC7E0"):
 		queue_redraw()
 var hat := false
 ## Atanırsa yer tutucu yerine çizilir (HEIGHT yüksekliğinde, ortalanmış).
-var texture: Texture2D = null
+var texture: Texture2D = null:
+	set(v):
+		texture = v
+		queue_redraw()
 const HEIGHT := 440.0
 var _busy := false
 

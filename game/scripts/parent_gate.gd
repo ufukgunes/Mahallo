@@ -1,19 +1,19 @@
 extends Control
-## Yetişkin kapısı: 3 parmakla 2 saniye basılı tut. Arkasında ebeveyn paneli var
-## (uyku vakti ayarı; gelecekte satın almalar). Panel yetişkinler içindir, yazı içerir.
-## Masaüstü hata ayıklama derlemesinde: sağ fare tuşunu basılı tut.
+## Yetişkin kapısı: basit bir çarpma sorusu, sonucu sayı tuşlarıyla yazılır.
+## Arkasında ebeveyn paneli (uyku vakti ayarı) ve Tam Kutu sayfası var.
+## Bu ekranlar yetişkinler içindir ve yazı içerir.
 
 const RoundButton := preload("res://scripts/round_button.gd")
 const Piece := preload("res://scripts/piece.gd")
 
 const INK := Color("3D2E2A")
-const HOLD_SECONDS := 2.0
-const FINGERS := 3
 const STREET := "res://scenes/street.tscn"
 
-var _touches: Dictionary = {}
-var _held := 0.0
 var _unlocked := false
+var _answer := 0
+var _typed := ""
+var _question: Label
+var _gate: VBoxContainer
 var _minutes_label: Label
 var _locks_button: Button
 var _buy_button: Button
@@ -29,42 +29,66 @@ func _ready() -> void:
 	home.position = Vector2(110, 110)
 	home.pressed.connect(func() -> void: get_tree().change_scene_to_file(STREET))
 	add_child(home)
-
-
-func _input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch:
-		if event.pressed:
-			_touches[event.index] = true
-		else:
-			_touches.erase(event.index)
-
-
-func _process(delta: float) -> void:
-	if _unlocked:
-		return
-	var holding := _touches.size() >= FINGERS
-	if OS.is_debug_build() and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-		holding = true
-	_held = _held + delta if holding else 0.0
-	queue_redraw()
-	if _held >= HOLD_SECONDS:
-		_unlock()
+	_build_gate()
 
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("FFF6E9"))
+
+
+func _build_gate() -> void:
+	_gate = _page()
+	_gate.add_theme_constant_override("separation", 28)
+	_gate.add_child(_label("Yetişkinler için: sonucu yazın", 40))
+	_question = _label("", 96)
+	_gate.add_child(_question)
+	var pad := GridContainer.new()
+	pad.columns = 3
+	pad.add_theme_constant_override("h_separation", 20)
+	pad.add_theme_constant_override("v_separation", 20)
+	pad.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_gate.add_child(pad)
+	for key: String in ["1", "2", "3", "4", "5", "6", "7", "8", "9", "←", "0"]:
+		var button := _button(key, _press.bind(key))
+		button.custom_minimum_size = Vector2(150, 110)
+		pad.add_child(button)
+	_ask()
+
+
+func _ask() -> void:
+	var a := randi_range(3, 9)
+	var b := randi_range(3, 9)
+	_answer = a * b
+	_typed = ""
+	_question.set_meta("text", "%d × %d = " % [a, b])
+	_show_typed()
+
+
+func _show_typed() -> void:
+	_question.text = String(_question.get_meta("text")) + (_typed if _typed != "" else "?")
+
+
+func _press(key: String) -> void:
 	if _unlocked:
 		return
-	var c := size / 2.0
-	for x: float in [-130.0, 0.0, 130.0]:
-		draw_circle(c + Vector2(x, 0.0), 48.0, Color(INK, 0.25))
-	draw_arc(c, 260.0, -PI / 2.0, -PI / 2.0 + TAU * _held / HOLD_SECONDS, 64, Color("8DB36B"), 18.0, true)
+	if key == "←":
+		_typed = _typed.left(-1)
+	else:
+		_typed += key
+	_show_typed()
+	if _typed.length() < str(_answer).length():
+		return
+	if int(_typed) == _answer:
+		_unlock()
+	else:
+		Sfx.play("drop")
+		_ask()  # yanlışta yeni soru: deneme yanılmayla geçilmez
 
 
 func _unlock() -> void:
 	_unlocked = true
 	Sfx.play("ding")
-	queue_redraw()
+	_gate.visible = false
 	_build_settings()
 	_build_box()
 	_change_minutes(0)

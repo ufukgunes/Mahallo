@@ -33,8 +33,8 @@ Uyku vakti: ebeveyn panelinde ayarlanan süre dolunca ekran yumuşakça kararır
 akşam olur, evler tek tek uyur ve kapanış ekranı gelir. Yeni gün ebeveyn panelinden ya da
 uygulama yeniden açılınca başlar.
 
-Masaüstünde yetişkin kapısını denemek için sağ fare tuşunu 2 saniye basılı tutun
-(cihazda: üç parmakla 2 saniye).
+Yetişkin kapısı (sokakta sol üstteki düğme ya da kilitli bir dükkân) basit bir çarpma
+sorusu sorar; sonuç sayı tuşlarıyla yazılır.
 
 ## Android APK üretmek ve yüklemek
 

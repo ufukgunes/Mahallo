@@ -78,6 +78,18 @@ Görsel boyutunu ve nesnenin kadrajdaki yerini değiştirmeyin; oyundaki yerleş
 | `bell` | Gövde fazla yuvarlak, çandan çok zil gibi; alt kenarı biraz açılabilir. |
 | `music_bg` | Sol kenardaki çalgılar kadraj dışına taşıp kesiliyor. Tezgâhın altındaki koyu gölge şeridini silin. |
 
+## Terzi
+
+| Görsel | Düzeltme |
+|---|---|
+| `tailor` | Diğer karakterlerdeki gibi burun kırmızı üçgen. Çocuk gibi duruyor; kafa-gövde oranını diğerleriyle eşitleyin. |
+| `customer_plain`, `customer_top_yellow`, `customer_top_blue`, `customer_top_plum` | Dördü birebir aynı kadrajda olmalı (oyunda üst üste değiştiriliyor); birini düzeltirseniz hepsini aynı şekilde düzeltin. Burun kırmızı üçgen. |
+| `hat_red` | Sorun yok; örgü dokusu sadeleştirilebilir. |
+| `hat_yellow` | Tepesi ve kenarı hacim gölgeli, hafif perspektifli; düzleştirin. Altında mor gölge kalıntısı olabilir. |
+| `hat_plum` | Sorun yok. |
+| `scarf`, `top` | Düz krem kalmalı; oyunda renklendiriliyor. Konturları renklendirmede koyulaşıyor, sorun değil. |
+| `tailor_bg` | Rafların ve zeminin üstünde gölge lekeleri var, silin. Raf uçları perspektifli kesilmiş; düz dikdörtgene çevirin. Rafların yeri değişirse `tailor.gd` içindeki raf konumları güncellenmeli. |
+
 ## Sokak
 
 | Görsel | Düzeltme |
@@ -85,6 +97,7 @@ Görsel boyutunu ve nesnenin kadrajdaki yerini değiştirmeyin; oyundaki yerleş
 | `shop_bakery` | Açık kapı kanadı perspektifli çizilmiş. Tabeladaki simit soluk, daha okunur yapın. |
 | `shop_market` | Kapının içi mavi; iç mekân gibi durmuyor. Kapı kanadı perspektifli. |
 | `shop_music` | Çatının solunda perspektifli bir çıkıntı var ve kapı kapalı çizilmiş; diğer dükkânlar gibi düz cephe ve açık kapı olmalı. Tabeladaki çan iyi. |
+| `shop_tailor` | Altında mor gölge kalıntısı var, silin. Çatı çift çizgili ve hafif derinlikli; sadeleştirilebilir. |
 | `shop_florist` | Sorun yok; tabeladaki çiçek küçük, biraz büyütülebilir. |
 | `house_1`, `house_3`, `house_4` | Sorun yok. |
 | `house_2` | Altında gölge var, silin. |

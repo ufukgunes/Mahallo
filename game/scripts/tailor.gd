@@ -11,19 +11,23 @@ const Character := preload("res://scripts/character.gd")
 const ASSETS := "res://assets/tailor/"
 const INK := Color("3D2E2A")
 const FLOOR_Y := 757.0
-const CUSTOMER := Vector2(1330, 560)
-const CUSTOMER_SCALE := 1.5
+const CUSTOMER := Vector2(1330, 597)
+const CUSTOMER_SCALE := 1.15
 const REACH := 330.0  # müşteriye bu kadar yakına bırakılan giyilir
-## Giyilen parçanın müşteriye göre yeri (ölçeklenmemiş karakter koordinatı) ve boyu.
+const ITEM_R := 72.0  # raftaki boy
+## Giyilen parçanın müşteriye göre yeri (ölçeklenmemiş karakter koordinatı; karakter
+## 440 birim boyunda, ortası sıfır) ve boyu. Her şapkanın biçimi farklı olduğu için ayrı.
 const WEAR := {
-	"hat": {"at": Vector2(0, -168), "radius": 80.0},
-	"scarf": {"at": Vector2(0, 28), "radius": 55.0},
+	"hat_red": {"at": Vector2(0, -262), "radius": 150.0},
+	"hat_yellow": {"at": Vector2(0, -222), "radius": 205.0},
+	"hat_plum": {"at": Vector2(0, -236), "radius": 165.0},
+	"scarf": {"at": Vector2(0, 70), "radius": 78.0},
 }
-const SHELF_X := [600.0, 780.0, 960.0]
+const SHELF_X := [370.0, 600.0, 830.0]
 const ITEMS := [
-	{"slot": "hat", "y": 230.0, "shape": "boat", "names": ["hat_red", "hat_yellow", "hat_plum"], "colors": ["E5624B", "F4C95D", "7A5C8E"]},
-	{"slot": "scarf", "y": 450.0, "shape": "ring", "shared": "scarf", "names": ["scarf_blue", "scarf_green", "scarf_red"], "colors": ["8CC7E0", "8DB36B", "E5624B"]},
-	{"slot": "top", "y": 670.0, "shape": "tall", "shared": "top", "names": ["top_yellow", "top_blue", "top_plum"], "colors": ["F4C95D", "8CC7E0", "7A5C8E"]},
+	{"slot": "hat", "y": 191.0, "shape": "boat", "names": ["hat_red", "hat_yellow", "hat_plum"], "colors": ["E5624B", "F4C95D", "7A5C8E"]},
+	{"slot": "scarf", "y": 343.0, "shape": "ring", "shared": "scarf", "names": ["scarf_blue", "scarf_green", "scarf_red"], "colors": ["8CC7E0", "8DB36B", "E5624B"]},
+	{"slot": "top", "y": 506.0, "shape": "tall", "shared": "top", "names": ["top_yellow", "top_blue", "top_plum"], "colors": ["F4C95D", "8CC7E0", "7A5C8E"]},
 ]
 const PLAIN := Color("FFF6E9")  # giydirilmemiş gövde
 const RESET_AFTER := 4.0
@@ -44,7 +48,7 @@ func _ready() -> void:
 	_tailor = Character.new()
 	_tailor.body_color = Color("7A5C8E")
 	_tailor.texture = Piece.tex(ASSETS + "tailor.png")
-	_tailor.position = Vector2(250, 585)
+	_tailor.position = Vector2(1740, 630)
 	add_child(_tailor)
 
 	_plain_tex = Piece.tex(ASSETS + "customer_plain.png")
@@ -60,7 +64,7 @@ func _ready() -> void:
 			var p := Piece.new()
 			p.shape = row["shape"]
 			p.color = Color(String(row["colors"][i]))
-			p.radius = 78.0
+			p.radius = ITEM_R
 			if row.has("shared"):
 				# Tek krem görsel, parçanın rengine boyanır.
 				p.texture = Piece.tex(ASSETS + String(row["shared"]) + ".png")
@@ -81,8 +85,9 @@ func _ready() -> void:
 	_outfits = int(Save.get_toy("tailor", "outfits", 0))
 
 
-func _wear_point(slot: String) -> Vector2:
-	return CUSTOMER + (WEAR[slot]["at"] as Vector2) * CUSTOMER_SCALE
+## Parçanın giyilme ayarı: şapkalarda ada göre, atkıda ortak.
+func _wear_of(p: Piece) -> Dictionary:
+	return WEAR.get(String(p.get_meta("name")), WEAR["scarf"])
 
 
 func _on_dropped(p: Piece) -> void:
@@ -98,7 +103,7 @@ func _on_dropped(p: Piece) -> void:
 
 
 func _to_shelf(p: Piece) -> void:
-	p.radius = 78.0
+	p.radius = ITEM_R
 	p.visible = true
 	p.draggable = true
 	p.glide_to(p.get_meta("home"), 0.5)
@@ -122,8 +127,9 @@ func _wear(p: Piece, slot: String) -> void:
 			p.visible = false
 			_dress(p))
 	else:
-		p.radius = float(WEAR[slot]["radius"]) * CUSTOMER_SCALE
-		p.glide_to(_wear_point(slot), 0.3)
+		var w := _wear_of(p)
+		p.radius = float(w["radius"]) * CUSTOMER_SCALE
+		p.glide_to(CUSTOMER + (w["at"] as Vector2) * CUSTOMER_SCALE, 0.3)
 	if _worn.size() == ITEMS.size():
 		_outfit_done()
 
@@ -182,6 +188,6 @@ func _draw() -> void:
 	draw_rect(Rect2(-4000, FLOOR_Y, 9920, 4000), Color("D49A58"))
 	# Yer tutucu raflar.
 	for row: Dictionary in ITEMS:
-		var y: float = row["y"] + 95.0
-		draw_line(Vector2(480, y), Vector2(1080, y), INK, 26.0)
-		draw_line(Vector2(480, y), Vector2(1080, y), Color("C98A4B"), 18.0)
+		var y: float = row["y"] + ITEM_R + 8.0
+		draw_line(Vector2(230, y), Vector2(980, y), INK, 26.0)
+		draw_line(Vector2(230, y), Vector2(980, y), Color("C98A4B"), 18.0)

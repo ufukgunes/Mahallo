@@ -6,7 +6,7 @@ const Shop := preload("res://scripts/shop.gd")
 const RoundButton := preload("res://scripts/round_button.gd")
 const NightSky := preload("res://scripts/night_sky.gd")
 
-const WORLD_W := 5660.0
+const WORLD_W := 6260.0
 const GROUND_Y := 890.0
 const ASSETS := "res://assets/street/"
 const Piece := preload("res://scripts/piece.gd")
@@ -21,7 +21,8 @@ const SHOPS := [
 	{"id": "", "x": 3460.0, "color": "F2A999", "asset": "house_3"},
 	{"id": "music", "x": 4060.0, "color": "8CC7E0", "icon": "bell", "asset": "shop_music", "scene": "res://scenes/toys/music.tscn"},
 	{"id": "tailor", "x": 4660.0, "color": "B9A3C7", "icon": "circle", "asset": "shop_tailor", "scene": "res://scenes/toys/tailor.tscn"},
-	{"id": "", "x": 5260.0, "color": "F2A999", "asset": "house_4"},
+	{"id": "aquarium", "x": 5260.0, "color": "F4C95D", "icon": "circle", "asset": "shop_aquarium", "scene": "res://scenes/toys/aquarium.tscn"},
+	{"id": "", "x": 5860.0, "color": "F2A999", "asset": "house_4"},
 ]
 
 var night := 0.0:  # 0 gündüz, 1 gece

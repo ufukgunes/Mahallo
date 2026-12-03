@@ -90,6 +90,17 @@ Görsel boyutunu ve nesnenin kadrajdaki yerini değiştirmeyin; oyundaki yerleş
 | `scarf`, `top` | Düz krem kalmalı; oyunda renklendiriliyor. Konturları renklendirmede koyulaşıyor, sorun değil. |
 | `tailor_bg` | Rafların ve zeminin üstünde gölge lekeleri var, silin. Raf uçları perspektifli kesilmiş; düz dikdörtgene çevirin. Rafların yeri değişirse `tailor.gd` içindeki raf konumları güncellenmeli. |
 
+## Akvaryum
+
+| Görsel | Düzeltme |
+|---|---|
+| `keeper` | Diğer karakterlerdeki gibi burun kırmızı üçgen; gözlükle çakışıyor. Kafa-gövde oranını diğerleriyle eşitleyin. |
+| `fish_red`, `fish_yellow`, `fish_plum` | Üçü de sağa bakmalı (oyunda sola yüzerken çevriliyor). Kırmızı balıkta hafif doku lekesi, mor balıkta ton geçişi var; düzleştirin. Kaynakta sarı ve mor balığın altındaki gölgeyi silin. |
+| `food` | Kapağın üstü elips (hafif perspektif); düz önden görünüme çevrilebilir. |
+| `seaweed` | Sorun yok. Oyunda üç yerde aynı görsel kullanılıyor; ikinci bir bitki çeşidi eklenebilir. |
+| `aquarium_bg` | Sol kenardaki kavanozlar kadraj dışına taşıp kesiliyor. Tezgâh alçak çizilmiş (diğer dükkânlardan farklı); değişirse `aquarium.gd` içindeki tezgâh yüksekliği güncellenmeli. |
+| Akvaryumun kendisi | Cam, su ve kum kodla çiziliyor (düz dikdörtgen). Köşeleri yuvarlatılmış bir akvaryum görseli çizilirse daha iyi olur. |
+
 ## Sokak
 
 | Görsel | Düzeltme |
@@ -97,6 +108,7 @@ Görsel boyutunu ve nesnenin kadrajdaki yerini değiştirmeyin; oyundaki yerleş
 | `shop_bakery` | Açık kapı kanadı perspektifli çizilmiş. Tabeladaki simit soluk, daha okunur yapın. |
 | `shop_market` | Kapının içi mavi; iç mekân gibi durmuyor. Kapı kanadı perspektifli. |
 | `shop_music` | Çatının solunda perspektifli bir çıkıntı var ve kapı kapalı çizilmiş; diğer dükkânlar gibi düz cephe ve açık kapı olmalı. Tabeladaki çan iyi. |
+| `shop_aquarium` | Altında mor gölge kalıntısı olabilir, silin. Çatı çift çizgili; sadeleştirilebilir. |
 | `shop_tailor` | Altında mor gölge kalıntısı var, silin. Çatı çift çizgili ve hafif derinlikli; sadeleştirilebilir. |
 | `shop_florist` | Sorun yok; tabeladaki çiçek küçük, biraz büyütülebilir. |
 | `house_1`, `house_3`, `house_4` | Sorun yok. |

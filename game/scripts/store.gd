@@ -16,6 +16,7 @@ const FULL_BOX := "full_box"  # mağazadaki tek seferlik ürünün kimliği
 const PAID_TOYS := {
 	"music": "res://assets/street/shop_music.png",
 	"tailor": "res://assets/street/shop_tailor.png",
+	"aquarium": "res://assets/street/shop_aquarium.png",
 }
 
 ## Kilitler açıkken ücretsiz olmayan oyuncaklar Tam Kutu olmadan kilitli görünür.

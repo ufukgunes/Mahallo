@@ -6,7 +6,7 @@ Godot 4 (2D) ile yazıldı. Proje kuralları ve tasarım ilkeleri için `CLAUDE.
 ## Durum
 
 Prototip: mahalle sokağı ve üç ücretsiz oyuncak (Mahalle Fırını, Pazar Tezgâhı, Çiçekçi) Android'de oynanıyor.
-"Tam Kutu" ile açılacak oyuncaklar: Müzik Dükkânı ve Terzi.
+"Tam Kutu" ile açılacak oyuncaklar: Müzik Dükkânı, Terzi ve Akvaryum.
 Satın alma yok, sesler geçici, görsellerde elle son dokunuş yapılmadı (`art/TOUCHUP.md`).
 
 ## Klasörler

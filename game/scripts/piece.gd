@@ -7,6 +7,13 @@ signal dropped(piece: Node2D)
 
 const INK := Color("3D2E2A")
 const MIN_TOUCH := 70.0
+const PALE_SHADER := """shader_type canvas_item;
+uniform float pale = 0.0;
+void fragment() {
+	// COLOR burada zaten doku rengi x modulate değerini taşır.
+	COLOR.rgb = mix(COLOR.rgb, vec3(0.97, 0.91, 0.79), pale * 0.7);
+}
+"""
 
 ## Aynı anda yalnızca bir nesne sürüklenir.
 static var _active: Node2D = null
@@ -19,11 +26,34 @@ var color := Color("C98A4B"):
 	set(v):
 		color = v
 		queue_redraw()
-var radius := 90.0
+var radius := 90.0:
+	set(v):
+		radius = v
+		queue_redraw()
 var stem := false
-var texture: Texture2D = null
+## Atanırsa şekil yerine çizilir; en uzun kenarı 2 * radius olacak şekilde sığdırılır.
+var texture: Texture2D = null:
+	set(v):
+		texture = v
+		queue_redraw()
+## 0..1: görseli çiğ hamur rengine doğru soldurur (pişmemiş görünüm).
+var pale := 0.0:
+	set(v):
+		pale = v
+		var mat := material as ShaderMaterial
+		if mat == null:
+			mat = ShaderMaterial.new()
+			mat.shader = Shader.new()
+			mat.shader.code = PALE_SHADER
+			material = mat
+		mat.set_shader_parameter("pale", v)
 var draggable := true
 var _grab := Vector2.ZERO
+
+
+## Görsel içe aktarılmışsa yükler; yoksa null döner ve yer tutucu şekil çizilir.
+static func tex(path: String) -> Texture2D:
+	return load(path) if ResourceLoader.exists(path) else null
 
 
 func _exit_tree() -> void:
@@ -76,7 +106,9 @@ func glide_to(target: Vector2, seconds := 0.4) -> void:
 
 func _draw() -> void:
 	if texture != null:
-		draw_texture(texture, -texture.get_size() / 2.0)
+		var size := texture.get_size()
+		size *= radius * 2.0 / maxf(size.x, size.y)
+		draw_texture_rect(texture, Rect2(-size / 2.0, size), false)
 		return
 	var top := radius
 	match shape:

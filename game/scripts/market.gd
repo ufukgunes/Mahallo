@@ -18,17 +18,22 @@ const PRODUCE := [
 ]
 const CRATE_COLORS := ["E5624B", "F4C95D", "8DB36B", "7A5C8E"]
 const CRATE_SIZE := Vector2(200, 190)
-const CRATE_Y := 720.0
-const SHELF_Y := 300.0
-const BALANCE_POS := Vector2(1250, 940)
-const BASKET := Vector2(1740, 800)
+const CRATE_Y := 830.0
+const SHELF_Y := 440.0
+const BALANCE_POS := Vector2(1250, 1020)
+const BASKET := Vector2(1740, 850)
+const ASSETS := "res://assets/market/"
 
 var _balance: Node2D
+var _bg: Texture2D
+var _basket: Texture2D
 var _pans := {-1: [], 1: []}
 var _collected := 0
 
 
 func _ready() -> void:
+	_bg = Piece.tex(ASSETS + "market_bg.png")
+	_basket = Piece.tex(ASSETS + "basket.png")
 	var cam := Camera2D.new()
 	cam.position = Vector2(960, 540)
 	add_child(cam)
@@ -42,9 +47,10 @@ func _ready() -> void:
 		var p := Piece.new()
 		p.shape = d["shape"]
 		p.color = Color(String(d["color"]))
-		p.radius = 72.0
-		p.stem = true
-		p.position = Vector2(330.0 + i * 250.0, SHELF_Y)
+		p.radius = 80.0
+		p.texture = Piece.tex(ASSETS + String(d["id"]) + ".png")
+		p.stem = p.texture == null
+		p.position = Vector2(340.0 + i * 250.0, SHELF_Y)
 		p.set_meta("home", p.position)
 		p.set_meta("group", d["group"])
 		p.picked.connect(_on_picked)
@@ -119,14 +125,17 @@ func _to_basket(p: Piece) -> void:
 
 
 func _draw() -> void:
-	# Gökyüzü, zemin, tente, tezgâh
-	draw_rect(Rect2(-4000, -4000, 9920, 4000 + 620), Color("BFE0EC"))
-	draw_rect(Rect2(-4000, 620, 9920, 4000), Color("EADBC2"))
-	for i in 9:
-		draw_rect(Rect2(150.0 + i * 180.0, 0, 180, 130), Color("E5624B") if i % 2 == 0 else Color("FFF6E9"))
-	draw_rect(Rect2(150, 0, 1620, 130), INK, false, 6.0)
-	draw_rect(Rect2(150, 380, 1620, 60), Color("C98A4B"))
-	draw_rect(Rect2(150, 380, 1620, 60), INK, false, 6.0)
+	# Gökyüzü ve zemin (görselin dışına taşan alanlar için), sonra arka plan
+	draw_rect(Rect2(-4000, -4000, 9920, 4000 + 567), Color("93CBE2"))
+	draw_rect(Rect2(-4000, 567, 9920, 4000), Color("F9D9AA"))
+	if _bg != null:
+		draw_texture_rect(_bg, Rect2(0, 0, 1920, 1080), false)
+	else:
+		for i in 9:
+			draw_rect(Rect2(150.0 + i * 180.0, 0, 180, 130), Color("E5624B") if i % 2 == 0 else Color("FFF6E9"))
+		draw_rect(Rect2(150, 0, 1620, 130), INK, false, 6.0)
+		draw_rect(Rect2(150, SHELF_Y + 80.0, 1620, 60), Color("C98A4B"))
+		draw_rect(Rect2(150, SHELF_Y + 80.0, 1620, 60), INK, false, 6.0)
 
 	# Kasalar: renkli şerit hangi renge ait olduğunu gösterir
 	for i in CRATE_COLORS.size():
@@ -136,6 +145,10 @@ func _draw() -> void:
 		draw_rect(r, INK, false, 6.0)
 
 	# Sepet
+	if _basket != null:
+		var size := _basket.get_size() * (340.0 / _basket.get_size().x)
+		draw_texture_rect(_basket, Rect2(BASKET - size / 2.0, size), false)
+		return
 	draw_arc(BASKET + Vector2(0, -60), 120.0, PI, TAU, 24, INK, 12.0, true)
 	var basket := PackedVector2Array([BASKET + Vector2(-160, -60), BASKET + Vector2(160, -60), BASKET + Vector2(120, 110), BASKET + Vector2(-120, 110)])
 	draw_colored_polygon(basket, Color("C98A4B"))

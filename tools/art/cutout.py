@@ -34,6 +34,7 @@ def main() -> None:
     p.add_argument("src")
     p.add_argument("--out")
     p.add_argument("--rembg", action="store_true")
+    p.add_argument("--no-trim", action="store_true", help="nesne kutusuna kırpma")
     a = p.parse_args()
 
     src = pathlib.Path(a.src)
@@ -50,6 +51,13 @@ def main() -> None:
     bbox = result.getchannel("A").getbbox()
     if bbox is None:
         sys.exit("Sonuç tamamen saydam; arka plan rengi beklenen macenta olmayabilir.")
+    if not a.no_trim:
+        # Nesne kutusuna kırp (küçük pay bırakarak): oyunda boyutlandırma kolaylaşır.
+        pad = 8
+        result = result.crop((
+            max(0, bbox[0] - pad), max(0, bbox[1] - pad),
+            min(result.width, bbox[2] + pad), min(result.height, bbox[3] + pad),
+        ))
     out.parent.mkdir(parents=True, exist_ok=True)
     result.save(out)
     print(f"Yazıldı: {out} (nesne kutusu: {bbox})")

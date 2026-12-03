@@ -1,21 +1,26 @@
 extends Node2D
 ## Mahalle Fırını: hamuru sürükle -> kalıpta şekil ver (simit/pide) -> fırına koy
 ## -> pişince müşteriye uzat. Başarısızlık yok; her bırakış bir tepki alır.
+## Görseller assets/bakery/ altından yüklenir; eksik olan yer tutucu şekille çizilir.
 
 const Piece := preload("res://scripts/piece.gd")
 const Character := preload("res://scripts/character.gd")
 const RoundButton := preload("res://scripts/round_button.gd")
 
+const ASSETS := "res://assets/bakery/"
 const INK := Color("3D2E2A")
 const RAW := Color("F6E7C8")
 const BAKED := Color("C98A4B")
-const DOUGH_HOME := Vector2(300, 860)
+const COUNTER_Y := 734.0
+const DOUGH_HOME := Vector2(300, 830)
+## radius: şekil verilmiş ekmeğin yarı genişliği
 const MOLDS := [
-	{"shape": "ring", "pos": Vector2(660, 860)},
-	{"shape": "boat", "pos": Vector2(960, 860)},
+	{"shape": "ring", "pos": Vector2(660, 830), "asset": "simit", "radius": 100.0},
+	{"shape": "boat", "pos": Vector2(960, 830), "asset": "pide", "radius": 135.0},
 ]
-const OVEN := Vector2(1340, 600)
-const CUSTOMER := Vector2(1730, 560)
+const OVEN := Vector2(1340, 580)
+const OVEN_SIZE := Vector2(520, 468)
+const CUSTOMER := Vector2(1730, 540)
 const BAKE_SECONDS := 3.0
 const MAX_PIECES := 6
 const CUSTOMER_COLORS := ["8CC7E0", "8DB36B", "7A5C8E", "E5624B", "F4C95D"]
@@ -23,15 +28,21 @@ const CUSTOMER_COLORS := ["8CC7E0", "8DB36B", "7A5C8E", "E5624B", "F4C95D"]
 var oven_glow := 0.0:
 	set(v):
 		oven_glow = v
-		queue_redraw()
+		_front.queue_redraw()
 
+var _bg: Texture2D
+var _oven: Texture2D
 var _baker: Node2D
 var _customer: Node2D
+var _front: Node2D  # tezgâh, kalıplar ve fırın: karakterlerin önünde çizilir
 var _oven_busy := false
 var _served := 0
 
 
 func _ready() -> void:
+	_bg = Piece.tex(ASSETS + "bakery_bg.png")
+	_oven = Piece.tex(ASSETS + "oven.png")
+
 	var cam := Camera2D.new()
 	cam.position = Vector2(960, 540)
 	add_child(cam)
@@ -39,11 +50,16 @@ func _ready() -> void:
 	_baker = Character.new()
 	_baker.hat = true
 	_baker.body_color = Color("E5624B")
-	_baker.position = Vector2(300, 480)
+	_baker.texture = Piece.tex(ASSETS + "baker.png")
+	_baker.position = Vector2(300, 540)
 	add_child(_baker)
 	_customer = Character.new()
 	_customer.position = CUSTOMER
 	add_child(_customer)
+
+	_front = Node2D.new()
+	_front.draw.connect(_draw_front)
+	add_child(_front)
 
 	var home := RoundButton.new()
 	home.position = Vector2(110, 110)
@@ -66,7 +82,8 @@ func _spawn_dough() -> void:
 		return
 	var p := Piece.new()
 	p.color = RAW
-	p.radius = 85.0
+	p.radius = 95.0
+	p.texture = Piece.tex(ASSETS + "dough.png")
 	p.position = DOUGH_HOME
 	p.set_meta("stage", "dough")
 	p.dropped.connect(_on_dropped)
@@ -80,6 +97,11 @@ func _on_dropped(p: Piece) -> void:
 			for mold: Dictionary in MOLDS:
 				if p.position.distance_to(mold["pos"]) < 170.0:
 					p.shape = mold["shape"]
+					var tex := Piece.tex(ASSETS + String(mold["asset"]) + ".png")
+					if tex != null:
+						p.texture = tex
+						p.radius = mold["radius"]
+						p.pale = 1.0
 					p.set_meta("stage", "shaped")
 					p.glide_to(mold["pos"])
 					p.pop()
@@ -103,10 +125,13 @@ func _bake(p: Piece) -> void:
 	p.set_meta("stage", "baking")
 	Sfx.play("pop")
 	var t := create_tween()
-	t.tween_property(p, "position", OVEN + Vector2(0, 40), 0.5).set_trans(Tween.TRANS_SINE)
+	t.tween_property(p, "position", OVEN + Vector2(0, 10), 0.5).set_trans(Tween.TRANS_SINE)
+	t.parallel().tween_property(p, "scale", Vector2(0.6, 0.6), 0.5)
 	t.parallel().tween_property(self, "oven_glow", 1.0, 0.8)
 	t.tween_property(p, "color", BAKED, BAKE_SECONDS)
-	t.tween_property(p, "position", OVEN + Vector2(0, 260), 0.7).set_trans(Tween.TRANS_SINE)
+	t.parallel().tween_property(p, "pale", 0.0, BAKE_SECONDS)
+	t.tween_property(p, "position", Vector2(OVEN.x, DOUGH_HOME.y), 0.7).set_trans(Tween.TRANS_SINE)
+	t.parallel().tween_property(p, "scale", Vector2.ONE, 0.7)
 	t.parallel().tween_property(self, "oven_glow", 0.0, 1.0)
 	t.tween_callback(func() -> void:
 		_oven_busy = false
@@ -130,7 +155,7 @@ func _give(p: Piece) -> void:
 	t.tween_property(p, "modulate:a", 0.0, 0.6)
 	t.parallel().tween_property(_customer, "modulate:a", 0.0, 0.6)
 	t.tween_callback(func() -> void:
-		p.free()
+		p.queue_free()
 		_next_customer()
 		_spawn_dough())
 
@@ -140,31 +165,46 @@ func _next_customer() -> void:
 	create_tween().tween_property(_customer, "modulate:a", 1.0, 0.6)
 
 
+## Arka: duvar (ve varsa arka plan görseli). Karakterler bunun önünde durur.
 func _draw() -> void:
-	# Duvar, raflar, tezgâh
-	draw_rect(Rect2(-4000, -4000, 9920, 4700), Color("FBE8CC"))
-	for y: float in [250.0, 400.0]:
-		draw_rect(Rect2(520, y, 520, 18), Color("C98A4B"))
-	draw_rect(Rect2(-4000, 700, 9920, 4000), Color("D9A871"))
-	draw_rect(Rect2(-4000, 700, 9920, 28), Color("C98A4B"))
+	draw_rect(Rect2(-4000, -4000, 9920, 9000), Color("FBF3E2"))
+	if _bg != null:
+		draw_texture_rect(_bg, Rect2(0, 0, 1920, 1080), false)
+	else:
+		for y: float in [250.0, 400.0]:
+			draw_rect(Rect2(520, y, 520, 18), Color("C98A4B"))
+
+
+## Ön: tezgâh, kalıp izleri ve fırın. Karakterlerin bacaklarını tezgâh örter.
+func _draw_front() -> void:
+	_front.draw_rect(Rect2(-4000, COUNTER_Y, 9920, 220), Color("D49A58"))
+	_front.draw_rect(Rect2(-4000, COUNTER_Y + 180, 9920, 4000), Color("B87438"))
+	if _bg != null:
+		var k := _bg.get_size().y / 1080.0
+		var src := Rect2(0, COUNTER_Y * k, _bg.get_size().x, _bg.get_size().y - COUNTER_Y * k)
+		_front.draw_texture_rect_region(_bg, Rect2(0, COUNTER_Y, 1920, 1080 - COUNTER_Y), src)
 
 	# Kalıplar: hamurun bırakılacağı soluk şekiller
-	var hint := Color(INK, 0.25)
-	draw_arc(MOLDS[0]["pos"], 62.0, 0.0, TAU, 48, hint, 8.0, true)
-	draw_arc(MOLDS[0]["pos"], 110.0, 0.0, TAU, 48, hint, 8.0, true)
-	draw_set_transform(MOLDS[1]["pos"], 0.0, Vector2(1.45, 0.65))
-	draw_arc(Vector2.ZERO, 100.0, 0.0, TAU, 48, hint, 9.0, true)
-	draw_set_transform(Vector2.ZERO)
+	var hint := Color(INK, 0.22)
+	_front.draw_arc(MOLDS[0]["pos"], 55.0, 0.0, TAU, 48, hint, 8.0, true)
+	_front.draw_arc(MOLDS[0]["pos"], 100.0, 0.0, TAU, 48, hint, 8.0, true)
+	_front.draw_set_transform(MOLDS[1]["pos"], 0.0, Vector2(1.35, 0.62))
+	_front.draw_arc(Vector2.ZERO, 100.0, 0.0, TAU, 48, hint, 9.0, true)
+	_front.draw_set_transform(Vector2.ZERO)
 
 	# Fırın
-	draw_circle(OVEN + Vector2(0, -80), 236.0, INK)
-	draw_circle(OVEN + Vector2(0, -80), 230.0, Color("E3CDAE"))
+	if _oven != null:
+		_front.draw_texture_rect(_oven, Rect2(OVEN - OVEN_SIZE / 2.0, OVEN_SIZE), false)
+		_front.draw_circle(OVEN + Vector2(0, 20), 105.0, Color(1.0, 0.85, 0.45, oven_glow * 0.45))
+		return
+	_front.draw_circle(OVEN + Vector2(0, -80), 236.0, INK)
+	_front.draw_circle(OVEN + Vector2(0, -80), 230.0, Color("E3CDAE"))
 	var body := Rect2(OVEN.x - 230, OVEN.y - 80, 460, 240)
-	draw_rect(body, Color("E3CDAE"))
-	draw_rect(body, INK, false, 6.0)
-	draw_rect(Rect2(OVEN.x - 224, OVEN.y - 90, 448, 20), Color("E3CDAE"))
+	_front.draw_rect(body, Color("E3CDAE"))
+	_front.draw_rect(body, INK, false, 6.0)
+	_front.draw_rect(Rect2(OVEN.x - 224, OVEN.y - 90, 448, 20), Color("E3CDAE"))
 	var mouth := Color("5A3A2A").lerp(Color("F4A340"), oven_glow)
-	draw_circle(OVEN + Vector2(0, 0), 136.0, INK)
-	draw_circle(OVEN + Vector2(0, 0), 130.0, mouth)
-	draw_rect(Rect2(OVEN.x - 136, OVEN.y, 272, 130), INK)
-	draw_rect(Rect2(OVEN.x - 130, OVEN.y, 260, 124), mouth)
+	_front.draw_circle(OVEN, 136.0, INK)
+	_front.draw_circle(OVEN, 130.0, mouth)
+	_front.draw_rect(Rect2(OVEN.x - 136, OVEN.y, 272, 130), INK)
+	_front.draw_rect(Rect2(OVEN.x - 130, OVEN.y, 260, 124), mouth)

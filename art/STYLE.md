@@ -35,8 +35,9 @@ neon, "oyuncaklı reklam" hissi yok.
 ## Prompt öneki
 Flat, calm children's picture-book illustration for toddlers. Soft rounded shapes,
 flat color areas with a very subtle gouache paper texture, thin warm dark-brown outline
-(#3D2E2A). Strictly limited palette: cream #FFF6E9, warm bread brown #C98A4B, tomato red
-#E5624B, olive green #8DB36B, sky blue #8CC7E0, sunflower yellow #F4C95D, plum #7A5C8E.
+(#3D2E2A). The subject itself is painted only in these muted colors and their lighter or
+darker tones: cream #FFF6E9, warm bread brown #C98A4B, tomato red #E5624B, olive green
+#8DB36B, sky blue #8CC7E0, sunflower yellow #F4C95D, plum #7A5C8E.
 Front or side view, no perspective, no 3D, no shading except one soft ground shadow.
 No text, no letters, no numbers, no logos. Gentle, friendly, uncluttered.
 

@@ -1,1 +1,1 @@
-A soft round ball of bread dough, pale cream, slightly squashed, centered on a flat solid #FF00FF background, generous margin, not cropped. No ground shadow, no shadow of any kind. Only the single subject on the background: no color swatches, no palette dots, no extra objects.
+A soft round ball of bread dough, pale cream, slightly squashed, centered on a flat solid #FF00FF background, generous margin, not cropped. The whole background is one flat pure magenta #FF00FF from edge to edge. The picture contains exactly this one object and nothing else at all. No shadow.

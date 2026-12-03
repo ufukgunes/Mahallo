@@ -9,6 +9,9 @@ var body_color := Color("8CC7E0"):
 		body_color = v
 		queue_redraw()
 var hat := false
+## Atanırsa yer tutucu yerine çizilir (HEIGHT yüksekliğinde, ortalanmış).
+var texture: Texture2D = null
+const HEIGHT := 440.0
 var _busy := false
 
 
@@ -25,6 +28,10 @@ func cheer() -> void:
 
 
 func _draw() -> void:
+	if texture != null:
+		var size := texture.get_size() * (HEIGHT / texture.get_size().y)
+		draw_texture_rect(texture, Rect2(-size / 2.0, size), false)
+		return
 	_ellipse(Vector2(0, 80), 75.0, 90.0, body_color)
 	if hat:
 		_ellipse(Vector2(0, 95), 55.0, 65.0, Color("FFF6E9"))

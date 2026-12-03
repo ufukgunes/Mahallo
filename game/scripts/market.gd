@@ -23,6 +23,8 @@ const SHELF_Y := 440.0
 const BALANCE_POS := Vector2(1250, 1020)
 const BASKET := Vector2(1740, 850)
 const ASSETS := "res://assets/market/"
+## Arka plan görselinde tentenin kapladığı yükseklik (1080 üzerinden)
+const AWNING_H := 240.0
 
 var _balance: Node2D
 var _home: Node2D
@@ -147,7 +149,13 @@ func _draw() -> void:
 	draw_rect(Rect2(-4000, -4000, 9920, 4000 + 567), Color("93CBE2"))
 	draw_rect(Rect2(-4000, 567, 9920, 4000), Color("F9D9AA"))
 	if _bg != null:
-		draw_texture_rect(_bg, _bg_rect(), false)
+		var area := _bg_rect()
+		draw_texture_rect(_bg, area, false)
+		# 16:9'dan uzun ekranlarda (tablet) tente ekranın üst kenarına kadar uzatılır.
+		var top := 540.0 - get_viewport_rect().size.y / 2.0
+		if top < 0.0:
+			var src := Rect2(0.0, 0.0, _bg.get_size().x, _bg.get_size().y * AWNING_H / 1080.0)
+			draw_texture_rect_region(_bg, Rect2(area.position.x, top, area.size.x, AWNING_H - top), src)
 	else:
 		for i in 9:
 			draw_rect(Rect2(150.0 + i * 180.0, 0, 180, 130), Color("E5624B") if i % 2 == 0 else Color("FFF6E9"))

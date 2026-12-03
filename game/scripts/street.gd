@@ -17,7 +17,7 @@ const SHOPS := [
 	{"id": "", "x": 1620.0, "color": "B9A3C7", "asset": "house_2"},
 	{"id": "market", "x": 2240.0, "color": "8DB36B", "icon": "circle", "asset": "shop_market", "scene": "res://scenes/toys/market.tscn"},
 	{"id": "", "x": 2860.0, "color": "F2A999", "asset": "house_3"},
-	{"id": "", "x": 3460.0, "color": "8CC7E0", "asset": "house_1"},
+	{"id": "", "x": 3460.0, "color": "F2A999", "asset": "house_4"},
 ]
 
 var night := 0.0:  # 0 gündüz, 1 gece

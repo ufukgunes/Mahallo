@@ -17,11 +17,11 @@ const PRODUCE := [
 	{"id": "eggplant", "color": "7A5C8E", "shape": "tall", "group": 3},
 ]
 const CRATE_COLORS := ["E5624B", "F4C95D", "8DB36B", "7A5C8E"]
-const CRATE_SIZE := Vector2(230, 190)
+const CRATE_SIZE := Vector2(200, 190)
 const CRATE_Y := 720.0
 const SHELF_Y := 300.0
-const BALANCE_POS := Vector2(1370, 940)
-const BASKET := Vector2(1720, 800)
+const BALANCE_POS := Vector2(1250, 940)
+const BASKET := Vector2(1740, 800)
 
 var _balance: Node2D
 var _pans := {-1: [], 1: []}
@@ -60,7 +60,7 @@ func _ready() -> void:
 
 
 func _crate_rect(index: int) -> Rect2:
-	return Rect2(Vector2(150.0 + index * 270.0, CRATE_Y - CRATE_SIZE.y / 2.0), CRATE_SIZE)
+	return Rect2(Vector2(110.0 + index * 220.0, CRATE_Y - CRATE_SIZE.y / 2.0), CRATE_SIZE)
 
 
 func _process(_delta: float) -> void:
@@ -80,7 +80,7 @@ func _on_picked(p: Piece) -> void:
 
 func _on_dropped(p: Piece) -> void:
 	var pos := p.position
-	if pos.distance_to(BASKET) < 210.0:
+	if pos.distance_to(BASKET) < 180.0:
 		_to_basket(p)
 		return
 	for side: int in _pans:
@@ -90,7 +90,7 @@ func _on_dropped(p: Piece) -> void:
 			Sfx.play("pop")
 			return
 	for i in CRATE_COLORS.size():
-		if _crate_rect(i).grow(40.0).has_point(pos):
+		if _crate_rect(i).grow(30.0).has_point(pos):
 			p.glide_to(Vector2(clampf(pos.x, _crate_rect(i).position.x + 60.0, _crate_rect(i).end.x - 60.0), CRATE_Y - 20.0), 0.3)
 			p.pop()
 			Sfx.play("ding" if int(p.get_meta("group")) == i else "pop")

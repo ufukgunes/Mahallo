@@ -84,7 +84,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif _pressed:
 			_pressed = false
 			if _moved < TAP_SLOP:
-				_tap(get_global_mouse_position())
+				_tap(make_input_local(event).position)
 	elif event is InputEventMouseMotion and _pressed:
 		_moved += absf(event.relative.x)
 		var half := get_viewport_rect().size.x / 2.0
@@ -129,4 +129,4 @@ func _draw() -> void:
 	draw_rect(Rect2(left, GROUND_Y + 110.0, wide, 4000.0), Color("C9B79C"))
 	if night > 0.0:
 		var moon := _cam.position + Vector2(560.0, -360.0)
-		draw_circle(moon, 90.0, Color(1.0, 0.96, 0.8, night))
+		draw_circle(moon, 90.0, Color(2.7, 2.5, 1.5, night)  # CanvasModulate karartmasını dengeler)

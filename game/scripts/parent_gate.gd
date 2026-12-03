@@ -15,6 +15,8 @@ var _held := 0.0
 var _unlocked := false
 var _minutes_label: Label
 var _locks_button: Button
+var _buy_button: Button
+var _box_label: Label
 
 
 func _ready() -> void:
@@ -80,13 +82,21 @@ func _unlock() -> void:
 	row.add_child(_minutes_label)
 	row.add_child(_button("  +  ", _change_minutes.bind(5)))
 	box.add_child(_button("Yeni güne başla", _restart_day))
-	# Satın alma taslağı: gerçek mağaza bağlanana kadar yalnızca bilgi verir.
-	box.add_child(_label("Tam Kutu: yakında. Fırın, Pazar ve Çiçekçi her zaman ücretsiz.", 36))
+	# Satın alma taslağı: gerçek mağaza bağlanana kadar yalnızca hata ayıklama
+	# derlemesinde denenebilir. Fiyat mağazadan gelecek; burada yazılmaz.
+	_box_label = _label("", 36)
+	box.add_child(_box_label)
 	if OS.is_debug_build():
+		var row2 := HBoxContainer.new()
+		row2.alignment = BoxContainer.ALIGNMENT_CENTER
+		row2.add_theme_constant_override("separation", 32)
+		box.add_child(row2)
 		_locks_button = _button("", _toggle_locks)
-		box.add_child(_locks_button)
-		_toggle_locks(false)
+		row2.add_child(_locks_button)
+		_buy_button = _button("", _toggle_purchase)
+		row2.add_child(_buy_button)
 	_change_minutes(0)
+	_refresh_store()
 
 
 func _change_minutes(step: int) -> void:
@@ -97,10 +107,29 @@ func _change_minutes(step: int) -> void:
 
 
 ## Yalnızca hata ayıklama derlemesinde: kilitli dükkân görünümünü dener.
-func _toggle_locks(flip := true) -> void:
-	if flip:
-		Store.preview_locks = not Store.preview_locks
-	_locks_button.text = "Kilit önizlemesi: " + ("açık" if Store.preview_locks else "kapalı")
+func _toggle_locks() -> void:
+	Store.preview_locks = not Store.preview_locks
+	_refresh_store()
+
+
+## Yalnızca hata ayıklama derlemesinde: satın almayı taklit eder ya da geri alır.
+func _toggle_purchase() -> void:
+	if Store.has_full_box():
+		Store.debug_revoke()
+	else:
+		Store.purchase_full_box()
+	Sfx.play("ding")
+	_refresh_store()
+
+
+func _refresh_store() -> void:
+	if Store.has_full_box():
+		_box_label.text = "Tam Kutu açık: bütün oyuncaklar sizin."
+	else:
+		_box_label.text = "Tam Kutu: yakında. Fırın, Pazar ve Çiçekçi her zaman ücretsiz."
+	if _locks_button != null:
+		_locks_button.text = "  Kilitler: " + ("açık" if Store.preview_locks else "kapalı") + "  "
+		_buy_button.text = "  Deneme: " + ("satın alımı geri al" if Store.has_full_box() else "Tam Kutu'yu satın al") + "  "
 
 
 func _restart_day() -> void:

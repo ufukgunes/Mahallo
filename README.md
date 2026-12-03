@@ -68,11 +68,15 @@ Play Store imzalı bir AAB ister; bu, Gradle derlemesiyle üretilir.
 Her mağaza yüklemesinden önce `game/export_presets.cfg` içinde iki ön ayarda da
 `version/code` değerini bir artırın ve `version/name` değerini güncelleyin.
 
-### Kilit önizlemesi
+### Satın alma taslağı
 
-Satın alma henüz bağlı değil; `scripts/store.gd` bir taslak ve her oyuncak açık. Ücretsiz
-olmayan oyuncakların sokakta kilitli nasıl görüneceğini denemek için hata ayıklama
-derlemesinde ebeveyn panelindeki "Kilit önizlemesi" düğmesini kullanın.
+Gelir modeli: Fırın, Pazar ve Çiçekçi kalıcı ücretsiz; diğer oyuncaklar tek seferlik
+"Tam Kutu" ile açılır. Gerçek mağaza henüz bağlı değil: `scripts/store.gd` bir taslaktır
+ve kilitler varsayılan olarak kapalıdır (her oyuncak açık).
+
+Akışı denemek için hata ayıklama derlemesinde ebeveyn panelinde "Kilitler" düğmesiyle
+kilitleri açın, "Deneme" düğmesiyle satın almayı taklit edin ya da geri alın. Sürüm
+derlemesinde bu düğmeler görünmez ve taklit satın alma çalışmaz.
 
 ## Görsel üretim akışı
 

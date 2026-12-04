@@ -16,6 +16,7 @@ const TR := {
 	"box_pitch": "Bütün oyuncaklar tek seferlik satın almayla açılır.\nAbonelik yok, reklam yok. Fırın, Pazar ve Çiçekçi her zaman ücretsiz.",
 	"buy_bought": "Satın alındı",
 	"buy_soon": "Yakında",
+	"buy": "Satın al",
 	"restore": "Satın alımı geri yükle",
 	"settings": "Ayarlar",
 	# Yalnızca hata ayıklama derlemesinde görünenler:
@@ -37,6 +38,7 @@ const EN := {
 	"box_pitch": "A single one-time purchase unlocks all the toys.\nNo subscription, no ads. The Bakery, Market Stall and Florist are always free.",
 	"buy_bought": "Purchased",
 	"buy_soon": "Coming soon",
+	"buy": "Buy",
 	"restore": "Restore purchase",
 	"settings": "Settings",
 	"debug_buy": "Buy (test)",

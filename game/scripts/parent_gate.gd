@@ -32,6 +32,7 @@ func _ready() -> void:
 	home.position = Vector2(110, 110)
 	home.pressed.connect(func() -> void: get_tree().change_scene_to_file(STREET))
 	add_child(home)
+	Store.changed.connect(_refresh_store)
 	_build_gate()
 
 
@@ -221,7 +222,12 @@ func _refresh_store() -> void:
 	if owned:
 		_buy_button.text = _padded("buy_bought")
 	elif Store.can_purchase():
-		_buy_button.text = _padded("debug_buy")
+		if Store.price_text != "":
+			_buy_button.text = "  " + Texts.t("buy") + " (" + Store.price_text + ")  "
+		elif OS.is_debug_build() and Store._billing == null:
+			_buy_button.text = _padded("debug_buy")
+		else:
+			_buy_button.text = _padded("buy")
 	else:
 		_buy_button.text = _padded("buy_soon")
 	if _revoke_button != null:

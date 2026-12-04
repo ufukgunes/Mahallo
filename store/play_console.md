@@ -16,7 +16,7 @@ güncel formla karşılaştırın.
 - **Ürün kimliği kalıcıdır:** uygulama içi ürünün kimliği oluşturulduktan sonra
   değiştirilemez ve yeniden kullanılamaz. Kodda beklenen kimlik `full_box`.
 - **Gizlilik politikası adresi zorunlu:** çocuklara yönelik uygulamalarda herkese açık
-  bir adres gerekir. `store/privacy.html` bunun için hazır; bir yerde yayımlanması
+  bir adres gerekir. `docs/privacy.html` bunun için hazır; GitHub Pages ile yayımlanması
   gerekiyor (aşağıda).
 
 ## Sizin karar vereceğiniz ya da dolduracağınız şeyler

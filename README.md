@@ -90,23 +90,28 @@ Her mağaza yüklemesinden önce `game/export_presets.cfg` içinde iki ön ayard
 
 `store/play_console.md` Google Play'e çıkış adımlarını ve form yanıtlarını toplar. Mağaza
 metinleri `store/listing_tr.md` ve `store/listing_en.md` içinde, gizlilik politikası
-`store/privacy.html` içinde (yayımlanmadan önce yer tutucular doldurulmalı). Mağaza
+`docs/privacy.html` içinde (GitHub Pages ile yayımlanır; tek kopya budur). Mağaza
 görselleri telefondan alınan ekran görüntülerinden üretilir:
 
 ```
 python tools/store/graphics.py <ham ekran görüntüleri klasörü>
 ```
 
-### Satın alma taslağı
+### Satın alma
 
 Gelir modeli: Fırın, Pazar ve Çiçekçi kalıcı ücretsiz; diğer oyuncaklar tek seferlik
-"Tam Kutu" ile açılır. Gerçek mağaza henüz bağlı değil: `scripts/store.gd` bir taslaktır
-ve kilitler varsayılan olarak kapalıdır (her oyuncak açık).
+"Tam Kutu" (`full_box`) ile açılır. `scripts/store.gd` resmi Google Play Billing
+eklentisini (`game/addons/GodotGooglePlayBilling`, sürüm 3.3.0) kullanır. Eklenti yalnızca
+gradle ile derlenen "Android Release" paketine girer; satın alma da yalnızca Google Play'den
+kurulan sürümde (dahili test kanalı dahil) çalışır.
 
-Akışı denemek için hata ayıklama derlemesinde ebeveyn panelinde "Kilitler" düğmesiyle
-kilitleri açın. Kilitli dükkâna dokunmak yetişkin kapısını açar; kapı geçilince Tam Kutu
-sayfası gelir ve satın alma oradan taklit edilir ya da geri alınır. Sürüm
-derlemesinde bu düğmeler görünmez ve taklit satın alma çalışmaz.
+- Mağaza bağlıyken kilitler her zaman etkindir. Sahiplik kayıtta önbelleğe alınır;
+  internetsiz açılışta korunur, mağazanın tam listesinde yoksa (iade) kaldırılır.
+- Satın alma onaylanır (acknowledge); onaylanmayan satın alımı Google 3 gün içinde iade eder.
+- Mağaza yoksa (masaüstü, testler, gradle'sız hata ayıklama APK'sı) ebeveyn panelinde
+  "Kilitler" düğmesiyle kilitler denenir, satın alma taklit edilir ya da geri alınır.
+  Sürüm derlemesinde bu düğmeler görünmez ve taklit satın alma çalışmaz.
+- Davranış `tools/tests/test_store.gd` içinde sahte bir mağaza istemcisiyle sınanır.
 
 ## Görsel üretim akışı
 

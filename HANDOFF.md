@@ -60,29 +60,47 @@ Kronolojik sırayla alınan mimari kararlar ve yapılan güncellemeler:
   * `game/scripts/sfx.gd`: `res://audio/<id>.ogg|.wav|.mp3` dosyası varsa onu yükleyen, yoksa sentetik sinüs dalgası üreten hibrit yükleyici eklendi.
   * `game/scripts/toy_base.gd` & `parent_gate.gd`: `NOTIFICATION_WM_GO_BACK_REQUEST` dinlenerek Android donanım geri tuşuna basıldığında oyundan çıkmak yerine güvenle sokağa dönülmesi sağlandı (sokakta yanlışlıkla çıkmama kuralı korundu).
 
+### [2026-12-04] Karakter Yüzlerindeki Kırmızı Burun Lekelerinin Temizlenmesi (Commit: `7f213c2`)
+* **Karar:** Yapay zekâ modelinin çizdiği kırmızı üçgen burunları stil kılavuzuna (`STYLE.md`) uygun olarak temizlemek.
+* **Yapılanlar:**
+  * `tools/art/clean_noses.py`: Göz koordinatlarını referans alıp burundaki kırmızı pikselleri ten rengine eşitleyen cerrahi rötuş betiği yazıldı.
+  * `art/clean/` ve `game/assets/`: 12 karakter görseli temizlendi (5000+ piksel eşitlendi).
+  * `python tools/art/eyes.py`: Yeniden çalıştırılarak `eyes_data.gd` güncellendi.
+
+### [2026-12-04] GitHub Pages Canlı Yayını ve Play Console Rehberi (Commit: `77a977b`)
+* **Karar:** Google Play Console çocuk kategorisi için zorunlu olan herkese açık gizlilik politikası URL'ini sağlamak.
+* **Yapılanlar:**
+  * `docs/`: `index.html` ve `privacy.html` oluşturuldu (`https://ufukgunes.github.io/Mahallo/privacy.html` yayınına hazır).
+  * `store/play_console.md`: Geliştirici bilgileri ve gizlilik bağlantısı güncellendi.
+
+### [2026-12-04] Tablet ve Ekran Oranları Denetimi (Commit: `6301685`)
+* **Karar:** 4:3 iPad, 16:10 Android tablet ve 20:9 geniş telefonlarda arayüz ve kamera sınırlarını denetlemek.
+* **Yapılanlar:**
+  * `tools/tests/test_tablets.gd`: 4 farklı en-boy oranında çalışan 16 denetimli test paketi eklendi.
+  * `game/scripts/street.gd`: Ultra geniş ekranlarda açılışta kameranın dünya sınırları dışına taşmaması için `clamp` eklendi.
+
+### [2026-12-04] Release Keystore ve AAB Derleme Betikleri
+* **Karar:** Google Play için imzalı AAB üretimini otomatikleştirmek.
+* **Yapılanlar:**
+  * `tools/make_keystore.ps1`: Otomatik `keytool` tespitiyle 2048-bit RSA yükleme anahtarı üreten PowerShell betiği.
+  * `tools/build_release.ps1`: Ortam değişkenlerini doğrulayıp `build/mahallo-release.aab` üreten betik.
+
 ---
 
 ## 4. Sırada Bekleyen İşler (Backlog & Roadmap)
 
 Öncelik sırasına göre yapılması planlanan görevler:
 
-1. [ ] **Görsellerde Elle Son Dokunuş (`art/TOUCHUP.md`):**
-   * Yapay zekâ çıktısı olan ham PNG'lerdeki kusurların düzeltilmesi:
-     - Karakter burunlarındaki kırmızı üçgenlerin temizlenmesi (kılavuza göre nokta veya hiç olmalı).
-     - Karakter kafa-gövde oranlarının dengelenmesi (~1:1.2).
-     - Portakal görselinin gerçek turuncuya boyanması (palet sınırlaması kodla aşılmıştı).
-     - Kasa, terazi kolu ve dükkân cephelerindeki hafif perspektiflerin düz 2D kâğıt formuna çekilmesi.
-     - Düzeltmeler sonrası `python tools/art/eyes.py` çalıştırılarak göz kırpma koordinatlarının güncellenmesi.
-2. [ ] **Akustik / Organik Ses Dosyaları (`game/audio/`):**
+1. [x] **Karakter Burunlarının Temizlenmesi (`clean_noses.py`)** — Tamamlandı.
+2. [x] **Gizlilik Politikasının Canlı Web Yayını (`docs/`)** — Tamamlandı.
+3. [x] **Tablet ve Farklı Ekran Oranları Test Paketi (`test_tablets.gd`)** — Tamamlandı.
+4. [x] **Release Keystore ve AAB Paketleme Araçları (`tools/`)** — Tamamlandı.
+5. [ ] **Akustik / Organik Ses Dosyaları (`game/audio/`):**
    * `sfx.gd` artık gerçek dosya destekliyor. Ksilofon, tahta perküsyon, çıngırak ve su damlası gibi organik sesler (`.ogg` formatında) `game/audio/` altına konularak sentetik seslerin yerini alması sağlanabilir.
-3. [ ] **Google Play Kapalı Test Süreci Hazırlığı:**
-   * Kişisel hesaplar için 12 test kullanıcısı ile 14 günlük kapalı test takviminin organize edilmesi (`store/play_console.md`).
-   * `store/privacy.html` dosyasının GitHub Pages ya da bir web alanında yayına alınması.
-   * Yükleme anahtarının (keystore) üretilip güvenli ortama konması.
-4. [ ] **iOS StoreKit Entegrasyonu (İlerleyen Dönem):**
+6. [ ] **Google Play Kapalı Test Süreci (14 Gün, 12 Test Kullanıcısı):**
+   * Dahili test AAB'sinin yüklenmesi, ürün kimliğinin (`full_box`) açılması ve 12 kişilik test grubunun davet edilmesi.
+7. [ ] **iOS StoreKit Entegrasyonu (İlerleyen Dönem):**
    * iOS derlemesi yapıldığında `scripts/store.gd` içerisine Apple InAppStore/StoreKit çağrılarının eklenmesi.
-5. [ ] **Farklı Ekran Oranları Denetimi (Tabletler):**
-   * 4:3 (iPad) ve 16:10 (Android tablet) oranlarında tüm oyuncakların görsel yerleşiminin test edilmesi.
 
 ---
 

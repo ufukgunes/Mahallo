@@ -17,6 +17,7 @@ Satın alma yok, sesler geçici, görsellerde elle son dokunuş yapılmadı (`ar
 | `art/` | Stil kılavuzu, prompt'lar, onaylı ve temizlenmiş görseller, üretim kaydı. |
 | `tools/art/` | Görsel üretim ve hazırlama betikleri (yalnızca geliştirme sırasında kullanılır). |
 | `build/` | Üretilen APK (git'e girmez). |
+| `store/` | Mağaza hazırlığı: metinler, gizlilik politikası, mağaza görselleri, Play Console rehberi. |
 
 ## Gerekenler
 
@@ -80,6 +81,17 @@ Play Store imzalı bir AAB ister; bu, Gradle derlemesiyle üretilir.
 
 Her mağaza yüklemesinden önce `game/export_presets.cfg` içinde iki ön ayarda da
 `version/code` değerini bir artırın ve `version/name` değerini güncelleyin.
+
+### Mağaza hazırlığı
+
+`store/play_console.md` Google Play'e çıkış adımlarını ve form yanıtlarını toplar. Mağaza
+metinleri `store/listing_tr.md` ve `store/listing_en.md` içinde, gizlilik politikası
+`store/privacy.html` içinde (yayımlanmadan önce yer tutucular doldurulmalı). Mağaza
+görselleri telefondan alınan ekran görüntülerinden üretilir:
+
+```
+python tools/store/graphics.py <ham ekran görüntüleri klasörü>
+```
 
 ### Satın alma taslağı
 

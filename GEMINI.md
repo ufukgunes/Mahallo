@@ -119,8 +119,9 @@ Mahallo/
 │   ├── listing_tr.md      # Turkish store title, short, and full descriptions
 │   ├── listing_en.md      # English store descriptions
 │   ├── play_console.md    # Play Console configuration and questionnaire cheat-sheet
-│   ├── privacy.html       # COPPA / GDPR-K compliant privacy policy
 │   └── graphics/          # Store graphic assets (icons, feature graphics)
+│
+├── docs/                  # GitHub Pages: privacy.html is the ONLY copy of the privacy policy
 │
 └── build/                 # Exported APK and AAB binaries (git-ignored)
 ```

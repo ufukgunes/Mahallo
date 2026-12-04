@@ -24,7 +24,7 @@
 * **Tarih:** 4 Aralık 2026
 * **Geliştirici:** Ufuk Güneş (`ufukgunes@msn.com`)
 * **Oyun Durumu:** Prototip tam işlevsel. 6 oyuncağın tamamı (**Fırın, Pazar, Çiçekçi, Müzik, Terzi, Akvaryum**) ve ana sokak çalışıyor.
-* **Test Durumu:** `tools/tests/run.py` altında 7 test modülü (**162+ denetim**) %100 başarıyla geçiyor. Sıfır ağ kodu kuralı doğrulanıyor.
+* **Test Durumu:** `tools/tests/run.py` altında 8 test modülü (**188 denetim**) %100 başarıyla geçiyor. Sıfır ağ kodu kuralı doğrulanıyor.
 * **Git Durumu:** `main` dalı temiz (`working tree clean`). Yerel git e-postası `ufukgunes@msn.com` olarak ayarlı.
 
 ---
@@ -85,12 +85,21 @@ Kronolojik sırayla alınan mimari kararlar ve yapılan güncellemeler:
   * `tools/make_keystore.ps1`: Otomatik `keytool` tespitiyle 2048-bit RSA yükleme anahtarı üreten PowerShell betiği.
   * `tools/build_release.ps1`: Ortam değişkenlerini doğrulayıp `build/mahallo-release.aab` üreten betik.
 
+### [2026-12-04] Gemini değişikliklerinin gözden geçirilmesi ve düzeltmeler (Claude Code)
+* **Burun rötuşu:** Eski `clean_noses.py` burnun yalnızca alt yarısını boyuyordu (üst uç ve iz kalıyordu) ve küçük oyun kopyasını `art/clean/` üstüne yazarak kaynakları 516×796'dan 332×512'ye küçültmüştü. Kaynaklar `7f213c2~1`'den geri yüklendi; betik artık tam boy `art/clean/` üzerinde çalışır, burnu bağlı bileşen olarak bulur, kenar payıyla boyar, kontura değen karışık pikselleri düzeltir; `--export` ile oyuna aktarır. 12 karakter gözle denetlendi.
+* **Billing:** Gemini'nin kodu eski eklenti API'sini tahmin ediyordu (yanlış sinyal/anahtar adları) ve hatalı ya da kısmi yanıtta sahipliği silebiliyordu. Resmi eklenti 3.3.0 `game/addons/GodotGooglePlayBilling` altına kuruldu ve etkinleştirildi; `store.gd` gerçek `BillingClient` arayüzüne göre yeniden yazıldı (`product_ids`, `one_time_purchase_offer_details_list[].formatted_price`, PENDING, acknowledge, yalnızca tam ve başarılı listede iade). Mağaza bağlıyken kilitler her zaman etkin (önceden sürüm derlemesinde her şey bedava kalıyordu). `tools/tests/test_store.gd` sahte istemciyle 26 denetim yapar.
+* **Ebeveyn paneli:** `Store.changed` artık kapı geçildikten sonra bağlanır (önceden Tam Kutu sayfası yokken null hatası olabiliyordu).
+* **Geri hareketi:** Oyuncaklarda geri tuşu/hareketi yine hiçbir şey yapmaz; kenardan kaydırma çocuğu istemeden sokağa atıyordu. Yetişkin ekranında geri → sokak kaldı.
+* **Gizlilik:** Tek kopya `docs/privacy.html` (`store/privacy.html` silindi). Billing 9.1 `com.google.android.datatransport` üzerinden INTERNET ve ACCESS_NETWORK_STATE izni getiriyor (Google'ın kendi kayıtları); metin buna göre düzeltildi. **Karar bekliyor:** bu izinler manifestten kaldırılsın mı (bkz. §4).
+* **Betikler:** `build_release.ps1` her klasörden çalışır; `make_keystore.ps1` anahtarı varsayılan olarak depo dışına (`$HOME\mahallo-keys\`) yazar.
+
 ---
 
 ## 4. Geliştirici Tarafında Bekleyen Harici Adımlar (Immediate Developer Actions)
 
 Aşağıdaki adımlar geliştiricinin kendi hesap ve ortamında yürüteceği işlemlerdir:
 
+0. [ ] **Karar: Billing kütüphanesinin ağ izinleri.** Billing 9.1, Google'ın tanılama kayıtları için `INTERNET` ve `ACCESS_NETWORK_STATE` izni getiriyor. Ya olduğu gibi bırakılır (gizlilik metni buna göre yazıldı) ya da Android derleme şablonunun manifestinde `tools:node="remove"` ile kaldırılır (satın alma Play Store uygulaması üzerinden yürüdüğü için çalışması beklenir; dahili test kanalında denenmeli).
 1. [ ] **Uzak Depoya Gönderme (Git Push):**
    * Yerelde tamamlanan 8 temiz commit'i GitHub'a göndermek için:
      ```bash
@@ -109,7 +118,7 @@ Aşağıdaki adımlar geliştiricinin kendi hesap ve ortamında yürüteceği i�
 4. [ ] **Android Release AAB Derleme ve Dahili Teste Yükleme:**
    * Keystore üretildikten sonra:
      ```powershell
-     $env:GODOT_ANDROID_KEYSTORE_RELEASE_PATH = "C:\Repos\Mahallo\mahallo-upload.keystore"
+     $env:GODOT_ANDROID_KEYSTORE_RELEASE_PATH = "$HOME\mahallo-keys\mahallo-upload.keystore"
      $env:GODOT_ANDROID_KEYSTORE_RELEASE_USER = "mahallo"
      $env:GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD = "<belirlediğiniz_parola>"
      powershell -File tools/build_release.ps1
@@ -134,14 +143,14 @@ Aşağıdaki adımlar geliştiricinin kendi hesap ve ortamında yürüteceği i�
 ## 6. Hızlı Komutlar Referansı
 
 ```powershell
-# Bütün testleri ve ağ kodu güvenlik taramasını çalıştır (7 test, 162+ denetim)
+# Bütün testleri ve ağ kodu güvenlik taramasını çalıştır (8 test, 188 denetim)
 tools\.venv\Scripts\python.exe tools\tests\run.py
 
 # Belirli bir testi çalıştır (örn. tablets, toys, characters, parent)
 tools\.venv\Scripts\python.exe tools\tests\run.py tablets
 
-# Karakter burunlarını temizleme betiği
-tools\.venv\Scripts\python.exe -m tools.art.clean_noses
+# Karakter burunlarını temizleme (tam boy art/clean üzerinde; --export oyuna da aktarır)
+tools\.venv\Scripts\python.exe toolsrt\clean_noses.py --export --preview yuzler.png
 
 # Göz koordinatlarını tazeleyen betik
 tools\.venv\Scripts\python.exe -m tools.art.eyes

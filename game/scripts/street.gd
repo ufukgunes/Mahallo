@@ -54,7 +54,9 @@ func _ready() -> void:
 	_tint = CanvasModulate.new()
 	add_child(_tint)
 	_cam = Camera2D.new()
-	_cam.position = Vector2(float(Save.data.get("street_x", 960.0)), 540.0)
+	var half := get_viewport_rect().size.x / 2.0
+	var saved_x := float(Save.data.get("street_x", 960.0))
+	_cam.position = Vector2(clampf(saved_x, half, maxf(half, WORLD_W - half)), 540.0)
 	add_child(_cam)
 
 	for d: Dictionary in SHOPS:

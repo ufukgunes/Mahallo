@@ -9,12 +9,12 @@
 
 1. **Oturum Başlangıcı:**
    * `HANDOFF.md` dosyasını okuyun: En son hangi kararlar alındı, hangi commit'ler atıldı, sıradaki iş nedir?
-   * Gerekirse testleri çalıştırarak mevcut durumu doğrulayın: `python tools/tests/run.py`
+   * Testleri çalıştırarak mevcut durumu doğrulayın: `tools\.venv\Scripts\python.exe tools\tests\run.py`
 2. **Çalışma Esnası:**
    * Değişmez kuralları ihlal etmeyin: **`game/` içinde sıfır ağ kodu**, sıfır 3. parti SDK, `.env` dosyasında anahtar güvenliği, 8 renkli sakin sanat tarzı (`art/STYLE.md`).
 3. **Oturum Bitişi / El Sıkışma (Handoff):**
    * Yapılan işleri, teknik gerekçeleriyle birlikte bu dosyadaki **"Alınan Kararlar ve Değişiklik Günlüğü"** bölümüne ekleyin.
-   * **"Sırada Bekleyen İşler"** listesini güncelleyin (bitenleri işaretleyin, yeni görevleri ekleyin).
+   * **"Bekleyen Harici Adımlar"** ve **"Gelecek Yol Haritası"** listelerini güncelleyin.
    * Çalışma dizinini ve testleri temiz bırakın (`git status` ve `python tools/tests/run.py`).
 
 ---
@@ -24,7 +24,7 @@
 * **Tarih:** 4 Aralık 2026
 * **Geliştirici:** Ufuk Güneş (`ufukgunes@msn.com`)
 * **Oyun Durumu:** Prototip tam işlevsel. 6 oyuncağın tamamı (**Fırın, Pazar, Çiçekçi, Müzik, Terzi, Akvaryum**) ve ana sokak çalışıyor.
-* **Test Durumu:** `tools/tests/run.py` altında 6 test modülü (**146+ denetim**) %100 başarıyla geçiyor. Sıfır ağ kodu kuralı doğrulanıyor.
+* **Test Durumu:** `tools/tests/run.py` altında 7 test modülü (**162+ denetim**) %100 başarıyla geçiyor. Sıfır ağ kodu kuralı doğrulanıyor.
 * **Git Durumu:** `main` dalı temiz (`working tree clean`). Yerel git e-postası `ufukgunes@msn.com` olarak ayarlı.
 
 ---
@@ -87,31 +87,64 @@ Kronolojik sırayla alınan mimari kararlar ve yapılan güncellemeler:
 
 ---
 
-## 4. Sırada Bekleyen İşler (Backlog & Roadmap)
+## 4. Geliştirici Tarafında Bekleyen Harici Adımlar (Immediate Developer Actions)
 
-Öncelik sırasına göre yapılması planlanan görevler:
+Aşağıdaki adımlar geliştiricinin kendi hesap ve ortamında yürüteceği işlemlerdir:
 
-1. [x] **Karakter Burunlarının Temizlenmesi (`clean_noses.py`)** — Tamamlandı.
-2. [x] **Gizlilik Politikasının Canlı Web Yayını (`docs/`)** — Tamamlandı.
-3. [x] **Tablet ve Farklı Ekran Oranları Test Paketi (`test_tablets.gd`)** — Tamamlandı.
-4. [x] **Release Keystore ve AAB Paketleme Araçları (`tools/`)** — Tamamlandı.
-5. [ ] **Akustik / Organik Ses Dosyaları (`game/audio/`):**
-   * `sfx.gd` artık gerçek dosya destekliyor. Ksilofon, tahta perküsyon, çıngırak ve su damlası gibi organik sesler (`.ogg` formatında) `game/audio/` altına konularak sentetik seslerin yerini alması sağlanabilir.
-6. [ ] **Google Play Kapalı Test Süreci (14 Gün, 12 Test Kullanıcısı):**
-   * Dahili test AAB'sinin yüklenmesi, ürün kimliğinin (`full_box`) açılması ve 12 kişilik test grubunun davet edilmesi.
-7. [ ] **iOS StoreKit Entegrasyonu (İlerleyen Dönem):**
-   * iOS derlemesi yapıldığında `scripts/store.gd` içerisine Apple InAppStore/StoreKit çağrılarının eklenmesi.
+1. [ ] **Uzak Depoya Gönderme (Git Push):**
+   * Yerelde tamamlanan 8 temiz commit'i GitHub'a göndermek için:
+     ```bash
+     git push origin main
+     ```
+2. [ ] **GitHub Pages'i Etkinleştirme:**
+   * GitHub reponuzda: **Settings → Pages → Build and deployment → Source: "Deploy from a branch" → Branch: `main` / Folder: `/docs`** seçip kaydedin.
+   * Gizlilik politikanız şu adreste canlı olacaktır:
+     `https://ufukgunes.github.io/Mahallo/privacy.html`
+3. [ ] **Yükleme Anahtarını (Keystore) Oluşturma:**
+   * Google Play AAB imzalama anahtarını üretmek için PowerShell terminalinde:
+     ```powershell
+     powershell -File tools/make_keystore.ps1
+     ```
+   * Belirlediğiniz şifreyi güvenli bir parola yöneticisinde saklayın.
+4. [ ] **Android Release AAB Derleme ve Dahili Teste Yükleme:**
+   * Keystore üretildikten sonra:
+     ```powershell
+     $env:GODOT_ANDROID_KEYSTORE_RELEASE_PATH = "C:\Repos\Mahallo\mahallo-upload.keystore"
+     $env:GODOT_ANDROID_KEYSTORE_RELEASE_USER = "mahallo"
+     $env:GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD = "<belirlediğiniz_parola>"
+     powershell -File tools/build_release.ps1
+     ```
+   * `build/mahallo-release.aab` dosyasını Google Play Console **Dahili Test (Internal Testing)** kanalına yükleyin.
 
 ---
 
-## 5. Hızlı Komutlar Referansı
+## 5. Gelecek Yol Haritası (Long-term Backlog)
+
+1. [ ] **Akustik / Organik Ses Dosyaları (`game/audio/`):**
+   * Bir ses tasarımcısından veya kütüphaneden alınan yumuşak tahta ksilofon, perküsyon ve su damlası sesleri (`.ogg` formatında) `game/audio/` altına konularak sentetik seslerin yerini alacaktır (`sfx.gd` hazır durumdadır).
+2. [ ] **Google Play Kapalı Test Süreci (14 Gün, 12 Test Kullanıcısı):**
+   * Dahili testten sonra 12 test kullanıcısı davet edilerek 14 günlük zorunlu kapalı test sürecinin tamamlanması (`store/play_console.md`).
+3. [ ] **iOS StoreKit Entegrasyonu:**
+   * İleride iOS derlemesi yapıldığında `scripts/store.gd` içerisine Apple StoreKit eklentisinin bağlanması.
+4. [ ] **Ek Görsel Rötuşlar (`art/TOUCHUP.md`):**
+   * Kasa, terazi kolu ve dükkân cephelerindeki hafif perspektiflerin düz 2D kâğıt formuna çekilmesi.
+
+---
+
+## 6. Hızlı Komutlar Referansı
 
 ```powershell
-# Bütün testleri ve ağ kodu güvenlik taramasını çalıştır
+# Bütün testleri ve ağ kodu güvenlik taramasını çalıştır (7 test, 162+ denetim)
 tools\.venv\Scripts\python.exe tools\tests\run.py
 
-# Belirli bir testi çalıştır (örn. toys, night, parent)
-tools\.venv\Scripts\python.exe tools\tests\run.py toys
+# Belirli bir testi çalıştır (örn. tablets, toys, characters, parent)
+tools\.venv\Scripts\python.exe tools\tests\run.py tablets
+
+# Karakter burunlarını temizleme betiği
+tools\.venv\Scripts\python.exe -m tools.art.clean_noses
+
+# Göz koordinatlarını tazeleyen betik
+tools\.venv\Scripts\python.exe -m tools.art.eyes
 
 # Godot headless içe aktarma
 godot --headless --path game --import

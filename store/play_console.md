@@ -90,9 +90,9 @@ sorumluluğunda; Mahallo'da satın alma ekranı yetişkin kapısının arkasınd
 Google Play Billing eklentisi uygulamaya eklenince şunlar değişebilir; yayından önce
 yeniden doğrulanmalı:
 
-- **İzinler:** eklenti kendi izinlerini getirir (en az faturalandırma izni). Yeni AAB'nin
-  izin listesine bakılacak; internet izni gelirse gizlilik politikasındaki "uygulama
-  internete bağlanmaz" cümlesi gözden geçirilecek.
+- **İzinler:** Billing kütüphanesi INTERNET ve ACCESS_NETWORK_STATE de getiriyor;
+  `game/addons/mahallo_no_network` bunları paketten kaldırır. Yayından önce AAB'nin izin
+  listesinde yalnızca `com.android.vending.BILLING` kaldığına bakılacak.
 - **Veri güvenliği formu:** satın almayı Google yürüttüğü için yanıtın değişmemesi
   beklenir, yine de formdaki güncel açıklamalarla karşılaştırılacak.
 - **İlk açılış ekranı:** ebeveyne fiyat modelini anlatan ekran, mağaza bağlanınca

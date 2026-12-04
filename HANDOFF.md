@@ -90,7 +90,7 @@ Kronolojik sırayla alınan mimari kararlar ve yapılan güncellemeler:
 * **Billing:** Gemini'nin kodu eski eklenti API'sini tahmin ediyordu (yanlış sinyal/anahtar adları) ve hatalı ya da kısmi yanıtta sahipliği silebiliyordu. Resmi eklenti 3.3.0 `game/addons/GodotGooglePlayBilling` altına kuruldu ve etkinleştirildi; `store.gd` gerçek `BillingClient` arayüzüne göre yeniden yazıldı (`product_ids`, `one_time_purchase_offer_details_list[].formatted_price`, PENDING, acknowledge, yalnızca tam ve başarılı listede iade). Mağaza bağlıyken kilitler her zaman etkin (önceden sürüm derlemesinde her şey bedava kalıyordu). `tools/tests/test_store.gd` sahte istemciyle 26 denetim yapar.
 * **Ebeveyn paneli:** `Store.changed` artık kapı geçildikten sonra bağlanır (önceden Tam Kutu sayfası yokken null hatası olabiliyordu).
 * **Geri hareketi:** Oyuncaklarda geri tuşu/hareketi yine hiçbir şey yapmaz; kenardan kaydırma çocuğu istemeden sokağa atıyordu. Yetişkin ekranında geri → sokak kaldı.
-* **Gizlilik:** Tek kopya `docs/privacy.html` (`store/privacy.html` silindi). Billing 9.1 `com.google.android.datatransport` üzerinden INTERNET ve ACCESS_NETWORK_STATE izni getiriyor (Google'ın kendi kayıtları); metin buna göre düzeltildi. **Karar bekliyor:** bu izinler manifestten kaldırılsın mı (bkz. §4).
+* **Gizlilik:** Tek kopya `docs/privacy.html` (`store/privacy.html` silindi). Billing 9.1 `com.google.android.datatransport` üzerinden INTERNET ve ACCESS_NETWORK_STATE izni getiriyor (Google'ın kendi kayıtları); geliştiricinin kararıyla bu iki izin `game/addons/mahallo_no_network` export eklentisi (`tools:node="remove"`) ile kaldırıldı. Derlenen AAB'de yalnızca `com.android.vending.BILLING` izni kaldığı doğrulandı; gizlilik metni "internet izni yok" olarak güncellendi.
 * **Betikler:** `build_release.ps1` her klasörden çalışır; `make_keystore.ps1` anahtarı varsayılan olarak depo dışına (`$HOME\mahallo-keys\`) yazar.
 
 ---
@@ -104,7 +104,7 @@ Kronolojik sırayla alınan mimari kararlar ve yapılan güncellemeler:
 
 Aşağıdaki adımlar geliştiricinin kendi hesap ve ortamında yürüteceği işlemlerdir:
 
-0. [ ] **Karar: Billing kütüphanesinin ağ izinleri.** Billing 9.1, Google'ın tanılama kayıtları için `INTERNET` ve `ACCESS_NETWORK_STATE` izni getiriyor. Ya olduğu gibi bırakılır (gizlilik metni buna göre yazıldı) ya da Android derleme şablonunun manifestinde `tools:node="remove"` ile kaldırılır (satın alma Play Store uygulaması üzerinden yürüdüğü için çalışması beklenir; dahili test kanalında denenmeli).
+0. [ ] **Dahili testte satın almayı dene:** ağ izinleri kaldırıldı (aşağıdaki karar); satın alma, geri yükleme ve iade akışı Play'den kurulan sürümde bir kez denenmeli.
 1. [ ] **Uzak Depoya Gönderme (Git Push):**
    * Yerelde tamamlanan 8 temiz commit'i GitHub'a göndermek için:
      ```bash

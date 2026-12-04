@@ -11,9 +11,11 @@ const ASSETS := "res://assets/aquarium/"
 const INK := Color("3D2E2A")
 const WATER := Color("8CC7E0")
 const COUNTER_Y := 785.0
-const TANK := Rect2(640, 170, 1160, 620)  # camın dışı; tabanı tezgâha oturur
-const SAND_H := 64.0
-const SURFACE := 56.0  # su yüzeyi camın üstünden bu kadar aşağıda
+## Akvaryum görselinin (tank.png) çizildiği kutu; tabanı tezgâha oturur. Su yüzeyi ve
+## kum yüksekliği görseldeki çizgilere göre ayarlı; görsel değişirse bunlar da değişir.
+const TANK := Rect2(640, 180, 1160, 612)
+const SAND_H := 76.0
+const SURFACE := 87.0  # su yüzeyi camın üstünden bu kadar aşağıda
 const SHAKER_HOME := Vector2(480, 900)
 const FISH := [
 	{"asset": "fish_red", "color": "E5624B", "size": 170.0, "speed": 70.0},
@@ -28,6 +30,7 @@ const CHEER_EVERY := 5
 
 var _bg: Texture2D
 var _weed: Texture2D
+var _tank: Texture2D
 var _keeper: Node2D
 var _shaker: Piece
 var _front: Node2D
@@ -43,6 +46,7 @@ var _fed := 0
 func _ready() -> void:
 	_bg = Piece.tex(ASSETS + "aquarium_bg.png")
 	_weed = Piece.tex(ASSETS + "seaweed.png")
+	_tank = Piece.tex(ASSETS + "tank.png")
 	_add_camera()
 
 	_keeper = Character.new()
@@ -233,10 +237,13 @@ func _draw_front() -> void:
 		var src := Rect2(0, COUNTER_Y * k, _bg.get_size().x, _bg.get_size().y - COUNTER_Y * k)
 		_front.draw_texture_rect_region(_bg, Rect2(area.position.x, COUNTER_Y, area.size.x, 1080 - COUNTER_Y), src)
 
-	# Su ve kum.
+	# Cam, su ve kum: görsel varsa o, yoksa düz dikdörtgenler.
 	var water := Rect2(TANK.position.x, TANK.position.y + SURFACE, TANK.size.x, TANK.size.y - SURFACE)
-	_front.draw_rect(water, Color("BFE3F0"))
-	_front.draw_rect(Rect2(TANK.position.x, TANK.end.y - SAND_H, TANK.size.x, SAND_H), Color("F1D9A0"))
+	if _tank != null:
+		_front.draw_texture_rect(_tank, TANK, false)
+	else:
+		_front.draw_rect(water, Color("BFE3F0"))
+		_front.draw_rect(Rect2(TANK.position.x, TANK.end.y - SAND_H, TANK.size.x, SAND_H), Color("F1D9A0"))
 
 	for at: float in WEEDS:
 		var base := Vector2(TANK.position.x + TANK.size.x * at, TANK.end.y - SAND_H + 14.0)
@@ -260,9 +267,10 @@ func _draw_front() -> void:
 		_front.draw_circle(b["pos"], b["r"], Color(1, 1, 1, 0.55))
 		_front.draw_arc(b["pos"], b["r"], 0.0, TAU, 20, Color(1, 1, 1, 0.9), 3.0, true)
 
-	# Su yüzeyi ve cam: en önde.
-	_front.draw_line(Vector2(TANK.position.x, water.position.y), Vector2(TANK.end.x, water.position.y), Color(1, 1, 1, 0.8), 6.0)
-	_front.draw_rect(TANK, INK, false, 10.0)
+	if _tank == null:
+		# Yer tutucu su yüzeyi ve cam: en önde.
+		_front.draw_line(Vector2(TANK.position.x, water.position.y), Vector2(TANK.end.x, water.position.y), Color(1, 1, 1, 0.8), 6.0)
+		_front.draw_rect(TANK, INK, false, 10.0)
 
 
 func _draw_fish(f: Dictionary) -> void:

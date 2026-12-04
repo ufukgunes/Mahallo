@@ -99,7 +99,7 @@ Görsel boyutunu ve nesnenin kadrajdaki yerini değiştirmeyin; oyundaki yerleş
 | `food` | Kapağın üstü elips (hafif perspektif); düz önden görünüme çevrilebilir. |
 | `seaweed` | Sorun yok. Oyunda üç yerde aynı görsel kullanılıyor; ikinci bir bitki çeşidi eklenebilir. |
 | `aquarium_bg` | Sol kenardaki kavanozlar kadraj dışına taşıp kesiliyor. Tezgâh alçak çizilmiş (diğer dükkânlardan farklı); değişirse `aquarium.gd` içindeki tezgâh yüksekliği güncellenmeli. |
-| Akvaryumun kendisi | Cam, su ve kum kodla çiziliyor (düz dikdörtgen). Köşeleri yuvarlatılmış bir akvaryum görseli çizilirse daha iyi olur. |
+| `tank` | Camın içinde solda ve sağda yarım kalmış, farklı boyda iki iç çizgi var; ya tamamlayın ya silin. Su yüzeyinin üstündeki krem boşluk geniş, daraltılabilir. Su yüzeyi ya da kum çizgisi yer değiştirirse `aquarium.gd` içindeki `SURFACE` ve `SAND_H` güncellenmeli. İçi boş kalmalı; balıklar ve yosunlar oyunda üstüne çiziliyor. |
 
 ## Sokak
 

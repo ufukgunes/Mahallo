@@ -12,9 +12,9 @@ Durum işaretleri: ✅ bitti · 🟡 sürüyor · ⬜ başlanmadı · ⛔ bir ş
 ## Şu an
 
 - **Son güncelleme:** 4 Aralık 2026
-- **Aşama:** Kod tarafı hazır: iOS dışa aktarma ayarı, StoreKit 2 köprüsü ve GitHub Actions derleme hattı (`.github/workflows/ios.yml`). İlk derleme henüz çalıştırılmadı.
-- **Sıradaki adım:** App Store Connect'te API anahtarı ve uygulama kaydı (adım 3–5), ardından dört GitHub Secret. Bunlar tarayıcıda sizin girişinizi istiyor.
-- **Sizden beklenen:** App Store Connect'e giriş, Team ID ve §1'deki ❔ satırları.
+- **Aşama:** İlk derleme TestFlight'a yüklendi (derleme 41); Apple'ın işlemesi bekleniyor.
+- **Sıradaki adım:** TestFlight'ta iç test, `full_box` ürününü oluşturmak, mağaza sayfası, gizlilik ve yaş formları, ekran görüntüleri (adım 9–16). Bunları Claude tarayıcıdan ve API'den yürütür.
+- **Sizden beklenen:** Tam Kutu fiyatı; AB "trader" (DSA) beyanı (kimlik ve iletişim bilgisi, hesap düzeyinde).
 
 ## 1. Bilgiler (sır olmayanlar)
 
@@ -45,8 +45,8 @@ Durum işaretleri: ✅ bitti · 🟡 sürüyor · ⬜ başlanmadı · ⛔ bir ş
 | 5 | App Store Connect'te uygulama kaydını açmak | Claude | ✅ | "Mahallo: Sakin Oyuncak Kutusu", Türkçe, SKU `mahallo-ios`, Apple ID `6843134836` |
 | 6 | Godot iOS dışa aktarma ayarı | Claude | ✅ | `export_presets.cfg` → "iOS". Windows'ta Xcode projesi olarak denendi: şifreleme beyanı, gizlilik bildirimi, yatay ekran, iOS 17, 1024 simge doğru |
 | 7 | StoreKit eklentisi ve `store.gd` iOS yolu | Claude | ✅ | OpenIAP godot-iap 4.6.2 (StoreKit 2, MIT), yalnızca yerel kısım; köprü `game/scripts/store_apple.gd`. Test: `test_store_apple.gd` 19/19. Ayrıntı `tools/ios/README.md` |
-| 8 | GitHub Actions iş akışı: dışa aktar → Xcode ile derle → imzala → TestFlight'a yükle | Claude | 🟡 | Yazıldı, Secrets girildi; ilk çalıştırma 4 Aralık'ta başladı |
-| 9 | İlk TestFlight derlemesi, sizin cihazınızda deneme | Claude + siz | ⬜ | |
+| 8 | GitHub Actions iş akışı: dışa aktar → Xcode ile derle → imzala → TestFlight'a yükle | Claude | ✅ | Çalışıyor: Xcode 26.3, imzasız arşiv + bulut imzası, derleme numarası = çalıştırma×10+deneme. İlk başarılı yükleme 4 Aralık (derleme 41) |
+| 9 | İlk TestFlight derlemesi, sizin cihazınızda deneme | Claude + siz | 🟡 | Derleme 41 App Store Connect'e yüklendi, Apple'ın işlemesi bekleniyor. Sonra TestFlight'ta kendinizi iç test kullanıcısı olarak ekleyip iPhone/iPad'de deneyeceksiniz |
 | 10 | `full_box` ürününü oluşturmak, fiyat, inceleme ekran görüntüsü | Siz | ⬜ | Tüketilmeyen ürün; ilk sürümle birlikte incelemeye gider |
 | 11 | Sandbox hesabıyla satın alma ve geri yükleme denemesi | Claude + siz | ⬜ | |
 | 12 | Uygulama Gizliliği formu: "Veri toplanmıyor" | Siz | ⬜ | Satın almayı Apple yürütür |
@@ -61,6 +61,7 @@ Durum işaretleri: ✅ bitti · 🟡 sürüyor · ⬜ başlanmadı · ⛔ bir ş
 
 En yeni üstte. Her satır: tarih, ne oldu, kim.
 
+- **2026-12-04** — İlk iOS derlemesi TestFlight'a yüklendi (derleme 41). Üç düzeltme gerekti: Release imza kimliği çakışması, cihaz kaydı olmadığı için imzasız arşiv, Godot 4.7.2 şablonu için en yeni Xcode (26.3). — Claude
 - **2026-12-04** — Playwright ile: API anahtarı "Mahallo CI" (Admin) oluşturuldu, `.p8` depo dışına indirildi, dört GitHub Secret girildi; bundle ID API ile kaydedildi; App Store Connect'te uygulama kaydı açıldı (Apple ID `6843134836`); ilk iOS derlemesi başlatıldı. — Claude
 - **2026-12-04** — iOS kod tarafı kuruldu: dışa aktarma ayarı, StoreKit 2 köprüsü (OpenIAP godot-iap 4.6.2'nin yalnızca yerel kısmı; Android'e dokunmaz), opak 1024 simge, `.github/workflows/ios.yml`. Gizlilik metnine App Store eklendi. Bütün testler geçiyor. — Claude
 - **2026-12-04** — Takip dosyası açıldı. Projede iOS dışa aktarma ayarı, StoreKit eklentisi ve `.github/workflows` yok. Repo herkese açık olduğu için macOS çalıştırıcı dakikaları ücretsiz. — Claude

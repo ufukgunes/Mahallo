@@ -206,15 +206,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	var point: Vector2 = make_input_local(event).position
 	if not TANK.has_point(point):
 		return
+	var closest: Dictionary = {}
+	var best_d := INF
 	for f: Dictionary in _fish:
-		if point.distance_to(f["pos"]) < maxf(80.0, float(f["size"]) * 0.55):
-			# Balık kıpırdar ve başka yere kaçar.
-			f["pulse"] = 1.0
-			f["rush"] = 1.2
-			f["target"] = _random_spot()
-			_bubble(f["pos"], 10.0)
-			Sfx.play("pop")
-			return
+		var d := point.distance_to(f["pos"])
+		if d < maxf(80.0, float(f["size"]) * 0.55) and d < best_d:
+			best_d = d
+			closest = f
+	if not closest.is_empty():
+		# Balık kıpırdar ve başka yere kaçar.
+		closest["pulse"] = 1.0
+		closest["rush"] = 1.2
+		closest["target"] = _random_spot()
+		_bubble(closest["pos"], 10.0)
+		Sfx.play("pop")
+		return
 	for i in 3:
 		_bubble(point + Vector2(randf_range(-26.0, 26.0), i * 30.0), 12.0 + i * 5.0)
 	Sfx.play("bubble")

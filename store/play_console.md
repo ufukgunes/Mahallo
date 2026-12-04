@@ -23,9 +23,9 @@ güncel formla karşılaştırın.
 
 | Konu | Not |
 |---|---|
-| Geliştirici adı | Mağazada görünür. `store/privacy.html` içindeki yer tutucuya da yazılacak. |
-| İletişim e-postası | Mağaza sayfasında ve gizlilik politikasında herkese açık görünür; ayrı bir adres açmak iyi olur. |
-| Gizlilik politikasının adresi | `store/privacy.html` dosyasını yayımlayın (örneğin GitHub Pages) ve adresini Play Console'a yazın. Yürürlük tarihini de doldurun. |
+| Geliştirici adı | Ufuk Güneş |
+| İletişim e-postası | ufukgunes@msn.com |
+| Gizlilik politikasının adresi | `https://ufukgunes.github.io/Mahallo/privacy.html` (`docs/` klasörü GitHub Pages ile yayına hazır). |
 | Tam Kutu fiyatı | Fiyat koda yazılmaz, mağazadan gelir. |
 | Hesap türü | Kişisel (12 kişi, 14 gün test koşulu var) ya da kuruluş (D-U-N-S numarası ister). Para kazanan hesaplarda Google bazı kimlik ve adres bilgilerini mağazada gösterebiliyor; hesap açarken hangi bilgilerin herkese açık olacağına bakın. |
 | Uygulama mı, oyun mu | Önerim: **Uygulama, kategori Eğitim.** Mahallo kazanma ve puan içermeyen bir oyuncak kutusu; benzer sakin çocuk uygulamaları da orada. Diğer seçenek: Oyun, kategori Eğitici. |

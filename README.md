@@ -30,11 +30,24 @@ Satın alma yok, sesler geçici, görsellerde elle son dokunuş yapılmadı (`ar
 Godot'yu açın, `game/project.godot` dosyasını içe aktarın ve F5'e basın.
 
 Uyku vakti: ebeveyn panelinde ayarlanan süre dolunca ekran yumuşakça kararır, sokakta
-akşam olur, evler tek tek uyur ve kapanış ekranı gelir. Yeni gün ebeveyn panelinden ya da
-uygulama yeniden açılınca başlar.
+akşam olur, evler tek tek uyur ve kapanış ekranı gelir. Sayaç yalnızca oyun açıkken
+ilerler. Yeni gün ebeveyn panelinden, uygulama yeniden açılınca ya da uygulama arka planda
+iki saatten uzun kaldıysa başlar.
 
 Yetişkin kapısı (sokakta sol üstteki düğme ya da kilitli bir dükkân) basit bir çarpma
-sorusu sorar; sonuç sayı tuşlarıyla yazılır.
+sorusu sorar; sonuç sayı tuşlarıyla yazılır. Arkasındaki ebeveyn panelinde uyku vakti,
+ses açma/kapama ve Tam Kutu sayfası bulunur.
+
+### Küçük eller için
+
+- Her parmak ayrı izlenir (`scripts/pointer.gd`): cihazı tutan bir parmak ekrana değse
+  bile diğer parmakla sürüklenebilir, sokak kaydırılabilir. Aynı anda tek nesne
+  sürüklenir; Müzik Dükkânı'nda birkaç parmakla çalınabilir.
+- Android geri tuşu ve geri hareketi uygulamayı kapatmaz. Ana ekran hareketi sistemindir,
+  uygulama engelleyemez; çocuk uygulamadan çıkmasın isteniyorsa Android'in "uygulama
+  sabitleme" özelliği kullanılabilir.
+- Çocuk bir süre ekrana dokunmazsa sürüklenebilecek bir nesne sessizce sallanır
+  (`scripts/idle_hint.gd`); yazı ya da öğretici yoktur.
 
 ## Android APK üretmek ve yüklemek
 

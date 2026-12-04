@@ -201,7 +201,7 @@ func _pour(x: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed):
+	if Pointer.kind(event) != Pointer.DOWN:
 		return
 	var point: Vector2 = make_input_local(event).position
 	if not TANK.has_point(point):

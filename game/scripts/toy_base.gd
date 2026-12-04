@@ -1,8 +1,11 @@
 extends Node2D
-## Oyuncak sahnelerinin ortak tabanı: kamera, ev düğmesi ve ekran oranına uyum.
+## Oyuncak sahnelerinin ortak tabanı: kamera, ev düğmesi, boşta ipucu ve ekran oranına uyum.
 ## Sahne içeriği 1920x1080'lik alana göre yerleştirilir; kamera bu alanı ortalar.
 
 const RoundButton := preload("res://scripts/round_button.gd")
+const IdleHint := preload("res://scripts/idle_hint.gd")
+const Pointer := preload("res://scripts/pointer.gd")
+const DragPiece := preload("res://scripts/piece.gd")  # alt sınıflar Piece adıyla yükler
 const STREET := "res://scenes/street.tscn"
 
 var _home: Node2D
@@ -14,6 +17,19 @@ func _add_camera() -> void:
 	cam.position = Vector2(960, 540)
 	add_child(cam)
 	get_viewport().size_changed.connect(_on_view_changed)
+	var idle := IdleHint.new()
+	idle.hint.connect(_hint)
+	add_child(idle)
+
+
+## Boşta ipucu: sürüklenebilir bir nesne yerinde sallanır. Alt sınıflar ezebilir.
+func _hint() -> void:
+	var pieces: Array = []
+	for child in get_children():
+		if child is DragPiece and child.draggable and child.visible:
+			pieces.append(child)
+	if not pieces.is_empty():
+		pieces.pick_random().nudge()
 
 
 ## Diğer düğümlerden sonra çağrılır ki düğme en üstte çizilsin.

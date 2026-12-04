@@ -3,6 +3,8 @@ extends Node2D
 
 signal pressed
 
+const Pointer := preload("res://scripts/pointer.gd")
+
 const INK := Color("3D2E2A")
 
 var icon := "home"
@@ -10,7 +12,7 @@ var radius := 70.0
 
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+	if Pointer.kind(event) == Pointer.DOWN:
 		var local: Vector2 = make_input_local(event).position
 		if local.length() > radius:
 			return

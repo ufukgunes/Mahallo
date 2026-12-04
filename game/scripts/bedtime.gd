@@ -1,14 +1,37 @@
 extends Node
 ## Uyku vakti. Oyun süresi ayarlanan dakikayı geçince ekran yumuşakça kararır,
 ## sokağa dönülür ve akşam olur. Ebeveyn kapısından sıfırlanır. 0 dakika = kapalı.
-## Gece durumu kaydedilmez: uygulama yeniden açılınca yeni gün başlar.
+## Gece durumu kaydedilmez: uygulama yeniden açılınca yeni gün başlar. Uygulama arka
+## planda uzun süre beklediyse de (kapatılmadan ertesi gün açılırsa) yeni gün başlar.
+## Sayaç yalnızca oyun açıkken ilerler.
 
 const STREET := "res://scenes/street.tscn"
 const GATE := "res://scenes/parent_gate.tscn"
 const FADE := 1.2
+const NEW_DAY_AFTER := 2 * 60 * 60  # sn: arka planda bu kadar kalındıysa yeni gün
 
 var is_night := false
 var _elapsed := 0.0
+var _paused_at := 0.0
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		_paused_at = Time.get_unix_time_from_system()
+	elif what == NOTIFICATION_APPLICATION_RESUMED and _paused_at > 0.0:
+		var away := Time.get_unix_time_from_system() - _paused_at
+		_paused_at = 0.0
+		if away >= NEW_DAY_AFTER:
+			_new_day()
+
+
+func _new_day() -> void:
+	var was_night := is_night
+	reset()
+	var scene := get_tree().current_scene
+	if was_night and scene != null and scene.scene_file_path == STREET:
+		# Uyuyan sokak gündüz hâliyle yeniden açılır (bildirim sırasında değil, hemen sonra).
+		get_tree().reload_current_scene.call_deferred()
 
 
 func _process(delta: float) -> void:

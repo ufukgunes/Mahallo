@@ -1,6 +1,7 @@
 extends "res://scripts/toy_base.gd"
 ## Müzik Dükkânı: ksilofon çubuklarına, davula ve çanlara dokun; her biri yumuşak bir
-## ses verir. Parmağı çubukların üstünde kaydırınca sesler sırayla çalar.
+## ses verir. Parmağı çubukların üstünde kaydırınca sesler sırayla çalar. Birkaç
+## parmakla (iki elle) aynı anda çalınabilir; her parmak ayrı izlenir.
 ## Doğru ya da yanlış nota yok; çubuklar pentatonik dizilidir, her sıra hoş duyulur.
 ## Görseller assets/music/ altından yüklenir; eksik olan yer tutucu şekille çizilir.
 
@@ -31,8 +32,7 @@ var _drum: Texture2D
 var _bell: Texture2D
 var _musician: Node2D
 var _front: Node2D
-var _pressed := false
-var _last := ""  # parmağın altındaki son çalgı; kaydırırken aynısı yeniden çalmaz
+var _last: Dictionary = {}  # parmak -> altındaki son çalgı; kaydırırken aynısı yeniden çalmaz
 var _bar_hit: Array[float] = [0, 0, 0, 0, 0, 0, 0, 0]  # 1'den 0'a söner
 var _bell_hit: Array[float] = [0, 0, 0]
 var _drum_hit := 0.0
@@ -83,13 +83,16 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		_pressed = event.pressed
-		_last = ""
-		if _pressed:
-			_touch(make_input_local(event).position)
-	elif event is InputEventMouseMotion and _pressed:
-		_touch(make_input_local(event).position)
+	var finger := Pointer.finger(event)
+	match Pointer.kind(event):
+		Pointer.DOWN:
+			_last[finger] = ""
+			_touch(finger, make_input_local(event).position)
+		Pointer.UP:
+			_last.erase(finger)
+		Pointer.MOVE:
+			if _last.has(finger):
+				_touch(finger, make_input_local(event).position)
 
 
 func _bar_rect(i: int) -> Rect2:
@@ -111,12 +114,12 @@ func _at(point: Vector2) -> String:
 	return ""
 
 
-func _touch(point: Vector2) -> void:
+func _touch(finger: int, point: Vector2) -> void:
 	var id := _at(point)
-	if id == "" or id == _last:
-		_last = id
+	if id == "" or id == _last[finger]:
+		_last[finger] = id
 		return
-	_last = id
+	_last[finger] = id
 	Sfx.strike(id)
 	var color := Color("F4C95D")
 	var from := point
@@ -139,6 +142,12 @@ func _touch(point: Vector2) -> void:
 	if _count % CHEER_EVERY == 0:
 		_musician.cheer()
 		Save.set_toy("music", "notes", _count)
+	_front.queue_redraw()
+
+
+## Boşta ipucu: bir çubuk sessizce yaylanır.
+func _hint() -> void:
+	_bar_hit[randi() % _bar_hit.size()] = 1.0
 	_front.queue_redraw()
 
 

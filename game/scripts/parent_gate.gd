@@ -16,6 +16,7 @@ var _question: Label
 var _gate: VBoxContainer
 var _minutes_label: Label
 var _locks_button: Button
+var _sound_button: Button
 var _buy_button: Button
 var _revoke_button: Button
 var _box_label: Label
@@ -127,6 +128,9 @@ func _build_settings() -> void:
 	row.add_child(_minutes_label)
 	row.add_child(_button("  +  ", _change_minutes.bind(5)))
 	_settings.add_child(_button("Yeni güne başla", _restart_day))
+	_sound_button = _button("", _toggle_sound)
+	_settings.add_child(_sound_button)
+	_show_sound()
 	_settings.add_child(_button("Tam Kutu", _show_box.bind(true)))
 	if OS.is_debug_build():
 		_locks_button = _button("", _toggle_locks)
@@ -172,6 +176,18 @@ func _change_minutes(step: int) -> void:
 	Save.data["settings"]["bedtime_minutes"] = minutes
 	Save.save_game()
 	_minutes_label.text = "Uyku vakti: " + ("kapalı" if minutes == 0 else "%d dk sonra" % minutes)
+
+
+func _toggle_sound() -> void:
+	Save.data["settings"]["sound"] = not bool(Save.data["settings"].get("sound", true))
+	Save.save_game()
+	Sfx.apply_setting()
+	Sfx.play("ding")
+	_show_sound()
+
+
+func _show_sound() -> void:
+	_sound_button.text = "Ses: " + ("açık" if bool(Save.data["settings"].get("sound", true)) else "kapalı")
 
 
 ## Yalnızca hata ayıklama derlemesinde: kilitli dükkân görünümünü dener.

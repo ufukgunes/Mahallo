@@ -5,12 +5,15 @@ extends Node2D
 const Shop := preload("res://scripts/shop.gd")
 const RoundButton := preload("res://scripts/round_button.gd")
 const NightSky := preload("res://scripts/night_sky.gd")
+const IdleHint := preload("res://scripts/idle_hint.gd")
+const Pointer := preload("res://scripts/pointer.gd")
 
 const WORLD_W := 6260.0
 const GROUND_Y := 890.0
 const ASSETS := "res://assets/street/"
 const Piece := preload("res://scripts/piece.gd")
 const TAP_SLOP := 24.0
+const NO_FINGER := -100
 const NIGHT_TINT := Color("5A5E8C")
 const SHOPS := [
 	{"id": "", "x": 380.0, "color": "8CC7E0", "asset": "house_1"},
@@ -41,7 +44,7 @@ var _sky: Node2D
 var _closed := false  # kapanış ekranı açık
 var _shops: Array = []
 var _scenes: Dictionary = {}
-var _pressed := false
+var _finger := NO_FINGER  # sokağı tutan parmak; yeni basan parmak devralır
 var _moved := 0.0
 var _leaving := false
 
@@ -84,8 +87,32 @@ func _ready() -> void:
 	gear.pressed.connect(_open_gate)
 	layer.add_child(gear)
 
+	var idle := IdleHint.new()
+	idle.hint.connect(_hint)
+	add_child(idle)
+
 	if Bedtime.is_night:
 		fall_asleep()
+
+
+func _notification(what: int) -> void:
+	# Arka plana giderken sokaktaki yer kaydedilir.
+	if what == NOTIFICATION_APPLICATION_PAUSED and _cam != null and not _leaving:
+		Save.data["street_x"] = _cam.position.x
+		Save.save_game()
+
+
+## Boşta ipucu: ekranda görünen açık bir oyuncak dükkânı sessizce kıpırdar.
+func _hint() -> void:
+	if _leaving or night > 0.0:
+		return
+	var half := get_viewport_rect().size.x / 2.0
+	var open: Array = []
+	for shop: Node2D in _shops:
+		if _scenes.has(shop.toy_id) and not shop.locked and absf(shop.position.x - _cam.position.x) < half - 200.0:
+			open.append(shop)
+	if not open.is_empty():
+		open.pick_random().wobble()
 
 
 ## Akşam olur, evler tek tek uyur, sonra kapanış ekranı gelir.
@@ -113,19 +140,22 @@ func fall_asleep() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _leaving:
 		return
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed:
-			_pressed = true
+	var finger := Pointer.finger(event)
+	match Pointer.kind(event):
+		Pointer.DOWN:
+			_finger = finger
 			_moved = 0.0
-		elif _pressed:
-			_pressed = false
-			if _moved < TAP_SLOP:
-				_tap(make_input_local(event).position)
-	elif event is InputEventMouseMotion and _pressed and not _closed:
-		_moved += absf(event.relative.x)
-		var half := get_viewport_rect().size.x / 2.0
-		_cam.position.x = clampf(_cam.position.x - event.relative.x, half, maxf(half, WORLD_W - half))
-		queue_redraw()
+		Pointer.UP:
+			if finger == _finger:
+				_finger = NO_FINGER
+				if _moved < TAP_SLOP and not Pointer.canceled(event):
+					_tap(make_input_local(event).position)
+		Pointer.MOVE:
+			if finger == _finger and not _closed:
+				_moved += absf(event.relative.x)
+				var half := get_viewport_rect().size.x / 2.0
+				_cam.position.x = clampf(_cam.position.x - event.relative.x, half, maxf(half, WORLD_W - half))
+				queue_redraw()
 
 
 func _tap(point: Vector2) -> void:

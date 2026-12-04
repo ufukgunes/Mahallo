@@ -155,6 +155,17 @@ func _give(p: Piece) -> void:
 		_spawn_dough())
 
 
+## Boşta ipucu: sıradaki adımın nesnesi sallanır (pişmiş ekmek, şekilli hamur, hamur).
+func _hint() -> void:
+	for stage: String in ["baked", "shaped", "dough"]:
+		if stage == "shaped" and _oven_busy:
+			continue
+		for child in get_children():
+			if child is Piece and child.draggable and child.get_meta("stage") == stage:
+				child.nudge()
+				return
+
+
 func _next_customer() -> void:
 	_customer.body_color = Color(String(CUSTOMER_COLORS[_served % CUSTOMER_COLORS.size()]))
 	_customer.texture = Piece.tex(ASSETS + "customer_%d.png" % (_served % CUSTOMER_COUNT + 1))

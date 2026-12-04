@@ -49,8 +49,14 @@ var _thread: Thread
 
 ## Sesler arka planda üretilir ki açılış beklemesin; hazır olmayan ses sessiz geçer.
 func _ready() -> void:
+	apply_setting()
 	_thread = Thread.new()
 	_thread.start(_build_all)
+
+
+## Ebeveyn panelindeki ses ayarı: kapalıysa bütün sesler susar.
+func apply_setting() -> void:
+	AudioServer.set_bus_mute(0, not bool(Save.data["settings"].get("sound", true)))
 
 
 func _exit_tree() -> void:

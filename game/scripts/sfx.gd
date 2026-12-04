@@ -66,11 +66,24 @@ func _exit_tree() -> void:
 
 func _build_all() -> void:
 	for id: String in SOUNDS:
-		var s: Array = SOUNDS[id]
-		_add_player.call_deferred(id, _make(s[0], s[1], s[2]))
+		var stream: AudioStream = _find_audio_file(id)
+		if stream == null:
+			var s: Array = SOUNDS[id]
+			stream = _make(s[0], s[1], s[2])
+		_add_player.call_deferred(id, stream)
 
 
-func _add_player(id: String, stream: AudioStreamWAV) -> void:
+func _find_audio_file(id: String) -> AudioStream:
+	for ext: String in [".ogg", ".wav", ".mp3"]:
+		var path: String = "res://audio/" + id + ext
+		if ResourceLoader.exists(path):
+			var res = load(path)
+			if res is AudioStream:
+				return res
+	return null
+
+
+func _add_player(id: String, stream: AudioStream) -> void:
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
 	player.volume_db = -12.0

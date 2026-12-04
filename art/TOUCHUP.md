@@ -27,10 +27,10 @@ Görsel boyutunu ve nesnenin kadrajdaki yerini değiştirmeyin; oyundaki yerleş
 
 | Görsel | Düzeltme |
 |---|---|
-| `baker` | Burun küçük kırmızı üçgen; kılavuz "nokta ya da hiç" diyor. |
-| `customer_1` (nine) | Aynı burun. Başörtüsünün üstündeki beyaz yuvarlak belirsiz; saç topuzu mu kep mi, netleştirin. |
-| `customer_2` (kız) | Aynı burun. |
-| `customer_3` (adam) | Aynı burun; bıyıkla çakışıyor. |
+| `baker` | Burundaki kırmızı leke temizlendi (`clean_noses.py`). |
+| `customer_1` (nine) | Burundaki kırmızı leke temizlendi (`clean_noses.py`). Başörtüsünün üstündeki beyaz yuvarlak belirsiz; saç topuzu mu kep mi, netleştirin. |
+| `customer_2` (kız) | Burundaki kırmızı leke temizlendi (`clean_noses.py`). |
+| `customer_3` (adam) | Burundaki kırmızı leke temizlendi (`clean_noses.py`). |
 | Hepsi | Kafa-gövde oranı kılavuzdakinden (1:1.2) büyük; karakterler arasında eşitleyin. Animasyon için kol ve kafa ileride ayrı parça olarak gerekecek. |
 | Hepsi (göz kırpma) | Oyunda göz kırpma, gözün üstü ten rengiyle kapatılıp kapalı göz çizgisi çizilerek yapılıyor; gözlerin yerini `tools/art/eyes.py` görselden buluyor. Gözler yüzde tek başına duran, aynı boyda iki koyu yuvarlak nokta olarak kalmalı (başka bir çizgiye değen göz bulunamaz) ve çevresi düz ten rengi olmalı. Bir karakter görselini düzeltince betiği yeniden çalıştırın; gözü bulamadığı karakteri adıyla yazar (o karakter oyunda göz kırpmaz), `--preview` ile kapalı göz önizlemesi alınır. |
 

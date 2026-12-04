@@ -8,6 +8,9 @@
 
 $ErrorActionPreference = "Stop"
 
+# Betik hangi klasörden çalıştırılırsa çalıştırılsın depo kökünde çalış.
+Set-Location (Split-Path $PSScriptRoot -Parent)
+
 # 1. Ortam değişkenlerini denetle
 if (-not $env:GODOT_ANDROID_KEYSTORE_RELEASE_PATH -or -not (Test-Path $env:GODOT_ANDROID_KEYSTORE_RELEASE_PATH)) {
     Write-Error "GODOT_ANDROID_KEYSTORE_RELEASE_PATH ayarlı değil ya da dosya bulunamadı!`nLütfen önce tools/make_keystore.ps1 ile anahtar üretip yolunu tanımlayın."

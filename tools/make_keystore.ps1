@@ -3,11 +3,13 @@
     Google Play yükleme anahtarı (keystore) üretir.
 .DESCRIPTION
     Mahallo için Android Release derlemelerinde kullanılacak 2048-bit RSA imzalama
-    anahtarını üretir. Üretilen dosya *.keystore olarak .gitignore korumasındadır.
+    anahtarını üretir. Varsayılan konum depo dışıdır (kullanıcı klasöründe
+    mahallo-keys\); anahtarın ve parolanın bir yedeğini ayrıca güvenli bir yerde saklayın.
+    Kaybolursa Play Console'dan yükleme anahtarı sıfırlaması istemek gerekir.
 #>
 
 param (
-    [string]$KeystorePath = "mahallo-upload.keystore",
+    [string]$KeystorePath = (Join-Path $HOME "mahallo-keys\mahallo-upload.keystore"),
     [string]$Alias = "mahallo",
     [int]$ValidityDays = 10000
 )
@@ -42,6 +44,8 @@ if (Test-Path $KeystorePath) {
     Write-Host "Yeni bir anahtar üretilmedi. Var olan anahtarı kullanabilirsiniz."
     exit 0
 }
+
+New-Item -ItemType Directory -Force -Path (Split-Path $KeystorePath -Parent) | Out-Null
 
 Write-Host "Google Play yükleme anahtarı üretiliyor: $KeystorePath (Alias: $Alias)..." -ForegroundColor Yellow
 Write-Host "Parola belirlemeniz istenecektir. Belirlediğiniz parolayı lütfen güvenli bir yerde saklayın!`n" -ForegroundColor Green

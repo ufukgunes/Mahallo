@@ -97,6 +97,11 @@ Kronolojik sırayla alınan mimari kararlar ve yapılan güncellemeler:
 
 ## 4. Geliştirici Tarafında Bekleyen Harici Adımlar (Immediate Developer Actions)
 
+> **Mağaza durumu artık iki dosyada izleniyor:** `store/play_status.md` (Google Play) ve
+> `store/appstore_status.md` (App Store). Kullanıcı mağazayla ilgili bir şey yazdığında önce
+> bu dosyaları okuyun, kaldığınız adımdan devam edin, bitince durum ve günlük bölümlerini
+> güncelleyin. Aşağıdaki liste geçmiş kayıt olarak duruyor; güncel olan o iki dosyadır.
+
 Aşağıdaki adımlar geliştiricinin kendi hesap ve ortamında yürüteceği işlemlerdir:
 
 0. [ ] **Karar: Billing kütüphanesinin ağ izinleri.** Billing 9.1, Google'ın tanılama kayıtları için `INTERNET` ve `ACCESS_NETWORK_STATE` izni getiriyor. Ya olduğu gibi bırakılır (gizlilik metni buna göre yazıldı) ya da Android derleme şablonunun manifestinde `tools:node="remove"` ile kaldırılır (satın alma Play Store uygulaması üzerinden yürüdüğü için çalışması beklenir; dahili test kanalında denenmeli).

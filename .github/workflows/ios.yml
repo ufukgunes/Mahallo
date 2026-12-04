@@ -1,0 +1,196 @@
+# iOS derlemesi: Godot'dan Xcode projesi -> arşiv -> imzala -> TestFlight'a yükle.
+# Mac gerekmez; GitHub'ın macOS çalıştırıcısında çalışır. Elle başlatılır:
+# GitHub -> Actions -> "iOS (TestFlight)" -> Run workflow.
+#
+# Gerekli GitHub Secrets (Settings -> Secrets and variables -> Actions):
+#   APPLE_TEAM_ID   Apple geliştirici ekip kimliği (10 karakter)
+#   ASC_KEY_ID      App Store Connect API anahtarının Key ID'si
+#   ASC_ISSUER_ID   App Store Connect API Issuer ID
+#   ASC_KEY_P8      .p8 dosyasının tüm içeriği (BEGIN/END satırları dahil)
+# İmzalama Apple'ın bulut sertifikalarıyla otomatik yapılır; sertifika ya da profil
+# dosyası gerekmez. API anahtarının rolü Admin olmalı (bulut imzalama bunu ister).
+
+name: iOS (TestFlight)
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "TestFlight'a yükle (kapalıysa yalnızca derler)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gizli bilgiler tanımlı mı
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          missing=""
+          for name in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Eksik GitHub Secrets:$missing"
+            exit 1
+          fi
+
+      - name: Godot ve dışa aktarma şablonları (önbellekli)
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-macos
+
+      - name: Godot'yu indir
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          mkdir -p ~/godot && cd ~/godot
+          curl -fsSL -o godot.zip "$base/Godot_v${GODOT_VERSION}-stable_macos.universal.zip"
+          curl -fsSL -o templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q godot.zip && rm godot.zip
+          unzip -q templates.tpz && rm templates.tpz
+
+      - name: Godot'yu kur
+        run: |
+          set -euo pipefail
+          tdir="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$tdir"
+          cp ~/godot/templates/ios.zip ~/godot/templates/version.txt "$tdir/"
+          echo "GODOT=$HOME/godot/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+
+      - name: StoreKit çerçevelerini yerine koy, sürüm ve ekip kimliğini yaz
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          cp -R tools/ios/godot-iap game/addons/godot-iap
+          # Derleme numarası her çalıştırmada artar; App Store Connect aynısını kabul etmez.
+          python3 - <<'PY'
+          import os, pathlib, re
+          p = pathlib.Path("game/export_presets.cfg")
+          t = p.read_text(encoding="utf-8")
+          head, ios = t.split('name="iOS"', 1)
+          ios = ios.replace('application/app_store_team_id=""',
+                            f'application/app_store_team_id="{os.environ["APPLE_TEAM_ID"]}"', 1)
+          ios = re.sub(r'application/version="\d+"',
+                       f'application/version="{os.environ["GITHUB_RUN_NUMBER"]}"', ios, count=1)
+          p.write_text(head + 'name="iOS"' + ios, encoding="utf-8")
+          PY
+          grep -E 'application/(version|short_version)=' game/export_presets.cfg | tail -2
+
+      - name: Xcode projesini dışa aktar
+        run: |
+          set -euo pipefail
+          mkdir -p build/ios
+          "$GODOT" --headless --path game --import || true
+          "$GODOT" --headless --path game --export-release "iOS" ../build/ios/Mahallo.xcodeproj
+          test -f build/ios/Mahallo.xcodeproj/project.pbxproj
+
+      - name: Çerçeve gömmeyi düzelt
+        run: |
+          IOS_EXPORT_DIR="$PWD/build/ios" GODOT_IAP_ADDON_DIR="$PWD/tools/ios/godot-iap" \
+            bash tools/ios/fix_ios_embed.sh
+
+      - name: API anahtarını yaz
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s\n' "$ASC_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          echo "ASC_KEY_PATH=$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" >> "$GITHUB_ENV"
+
+      - name: Arşivle
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          xcodebuild archive \
+            -project build/ios/Mahallo.xcodeproj \
+            -scheme Mahallo \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath build/Mahallo.xcarchive \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            > build/archive.log 2>&1 || { tail -80 build/archive.log; exit 1; }
+          tail -5 build/archive.log
+
+      - name: İmzala ve TestFlight'a yükle
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          UPLOAD: ${{ inputs.upload }}
+        run: |
+          set -euo pipefail
+          destination=export
+          [ "$UPLOAD" = "true" ] && destination=upload
+          cat > build/ExportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>${destination}</string>
+            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>uploadSymbols</key><true/>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath build/Mahallo.xcarchive \
+            -exportPath build/export \
+            -exportOptionsPlist build/ExportOptions.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            > build/export.log 2>&1 || { tail -80 build/export.log; exit 1; }
+          tail -5 build/export.log
+          echo "Derleme numarası: $GITHUB_RUN_NUMBER" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Günlükleri sakla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-logs
+          path: |
+            build/*.log
+            build/export/*.ipa
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: API anahtarını sil
+        if: always()
+        run: rm -rf ~/.appstoreconnect

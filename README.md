@@ -39,6 +39,10 @@ Yetişkin kapısı (sokakta sol üstteki düğme ya da kilitli bir dükkân) bas
 sorusu sorar; sonuç sayı tuşlarıyla yazılır. Arkasındaki ebeveyn panelinde uyku vakti,
 ses açma/kapama ve Tam Kutu sayfası bulunur.
 
+Karakterler ağır ağır nefes alır ve arada göz kırpar (`scripts/character.gd`). İkisi de
+kodla yapılır; göz kırpma için gözlerin görseldeki yeri `tools/art/eyes.py` ile çıkarılıp
+`scripts/eyes_data.gd` dosyasına yazılır.
+
 ### Küçük eller için
 
 - Her parmak ayrı izlenir (`scripts/pointer.gd`): cihazı tutan bir parmak ekrana değse
@@ -127,7 +131,11 @@ python tools/art/export.py art/clean/simit.png bakery
 # 6. Sokak evi değiştiyse pencere ışığı katmanlarını yeniden üret (API çağırmaz)
 python tools/art/window_lights.py
 
-# 7. Godot'nun yeni dosyaları görmesi için
+# 7. Karakter görseli değiştiyse ya da yeni karakter eklendiyse göz yerlerini yeniden
+#    çıkar (API çağırmaz; yeni karakteri betikteki CHARACTERS listesine ekle)
+python tools/art/eyes.py
+
+# 8. Godot'nun yeni dosyaları görmesi için
 godot --headless --path game --import
 ```
 

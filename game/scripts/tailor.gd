@@ -55,6 +55,7 @@ func _ready() -> void:
 	_customer = Character.new()
 	_customer.body_color = PLAIN
 	_customer.texture = _plain_tex
+	_customer.breathe = false  # şapka ve atkı ayrı parça; kafa oynarsa yerlerinden kayar
 	_customer.position = CUSTOMER
 	_customer.scale = Vector2.ONE * CUSTOMER_SCALE
 	add_child(_customer)

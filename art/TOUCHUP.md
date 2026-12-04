@@ -32,6 +32,7 @@ Görsel boyutunu ve nesnenin kadrajdaki yerini değiştirmeyin; oyundaki yerleş
 | `customer_2` (kız) | Aynı burun. |
 | `customer_3` (adam) | Aynı burun; bıyıkla çakışıyor. |
 | Hepsi | Kafa-gövde oranı kılavuzdakinden (1:1.2) büyük; karakterler arasında eşitleyin. Animasyon için kol ve kafa ileride ayrı parça olarak gerekecek. |
+| Hepsi (göz kırpma) | Oyunda göz kırpma, gözün üstü ten rengiyle kapatılıp kapalı göz çizgisi çizilerek yapılıyor; gözlerin yerini `tools/art/eyes.py` görselden buluyor. Gözler yüzde tek başına duran, aynı boyda iki koyu yuvarlak nokta olarak kalmalı (başka bir çizgiye değen göz bulunamaz) ve çevresi düz ten rengi olmalı. Bir karakter görselini düzeltince betiği yeniden çalıştırın; gözü bulamadığı karakteri adıyla yazar (o karakter oyunda göz kırpmaz), `--preview` ile kapalı göz önizlemesi alınır. |
 
 ## Fırın
 

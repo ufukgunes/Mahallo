@@ -35,7 +35,14 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+
+      # Godot 4.7.2'nin iOS şablonu iOS 26 SDK'sına bağlanır; varsayılan Xcode eski kalıyor.
+      - name: En yeni Xcode'u seç
+        run: |
+          xc=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$xc"
+          xcodebuild -version
 
       - name: Gizli bilgiler tanımlı mı
         env:

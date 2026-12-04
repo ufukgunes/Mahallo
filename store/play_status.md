@@ -21,7 +21,7 @@ Durum işaretleri: ✅ bitti · 🟡 sürüyor · ⬜ başlanmadı · ⛔ bir ş
 |---|---|
 | Paket adı | `com.mahallo.app` (ilk yüklemeden sonra değişmez) |
 | Uygulama içi ürün kimliği | `full_box` (tek seferlik, değişmez) |
-| Hesap türü | ❔ Kişisel mi, kuruluş mu? (Kişiselse 12 kişi × 14 gün kapalı test zorunlu) |
+| Hesap türü | Kişisel → yayından önce 12 test kullanıcısıyla 14 gün kesintisiz kapalı test zorunlu |
 | Kimlik doğrulaması | ❔ Tamamlandı mı? |
 | Ödeme profili (satıcı hesabı) | ❔ Ücretli ürün oluşturmak için gerekli |
 | Tam Kutu fiyatı | ❔ |

@@ -2,6 +2,7 @@
 
 > Bu dosya Claude Code için çalışma talimatıdır. Proje kök klasörüne `CLAUDE.md` adıyla koy.
 > Claude Code her oturumda bu dosyayı okur ve buradaki kurallara göre çalışır.
+> **Modeller Arası İş Birliği:** Oturum başında ve sonunda güncel durum, mimari kararlar ve sıradaki işler için `HANDOFF.md` dosyasını mutlaka okuyun ve güncelleyin.
 
 ---
 

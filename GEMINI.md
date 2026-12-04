@@ -2,6 +2,8 @@
 
 This file serves as the definitive reference and operational guide for AI assistants (and developers) working on the **Mahallo** project.
 
+> **AI Model Handoff & Session Sync:** Always check and update `HANDOFF.md` at the start and end of sessions to coordinate changes, review architectural decisions, and sync backlogs with Claude Code or other models.
+
 ---
 
 ## 1. Project Overview

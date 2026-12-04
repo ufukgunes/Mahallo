@@ -1,9 +1,11 @@
 extends Control
 ## Yetişkin kapısı: basit bir çarpma sorusu, sonucu sayı tuşlarıyla yazılır.
 ## Arkasında ebeveyn paneli (uyku vakti ayarı) ve Tam Kutu sayfası var.
-## Bu ekranlar yetişkinler içindir ve yazı içerir.
+## Bu ekranlar yetişkinler içindir ve yazı içerir; yazılar cihazın diline göre Türkçe ya
+## da İngilizce gösterilir (scripts/texts.gd).
 
 const RoundButton := preload("res://scripts/round_button.gd")
+const Texts := preload("res://scripts/texts.gd")
 const Piece := preload("res://scripts/piece.gd")
 
 const INK := Color("3D2E2A")
@@ -40,7 +42,7 @@ func _draw() -> void:
 func _build_gate() -> void:
 	_gate = _page()
 	_gate.add_theme_constant_override("separation", 28)
-	_gate.add_child(_label("Yetişkinler için: sonucu yazın", 40))
+	_gate.add_child(_label(Texts.t("gate_prompt"), 40))
 	_question = _label("", 96)
 	_gate.add_child(_question)
 	var pad := GridContainer.new()
@@ -120,18 +122,18 @@ func _row(parent: Control) -> HBoxContainer:
 
 func _build_settings() -> void:
 	_settings = _page()
-	_settings.add_child(_label("Ebeveyn Paneli", 72))
+	_settings.add_child(_label(Texts.t("panel_title"), 72))
 	var row := _row(_settings)
 	row.add_child(_button("  −  ", _change_minutes.bind(-5)))
 	_minutes_label = _label("", 48)
 	_minutes_label.custom_minimum_size.x = 620.0
 	row.add_child(_minutes_label)
 	row.add_child(_button("  +  ", _change_minutes.bind(5)))
-	_settings.add_child(_button("Yeni güne başla", _restart_day))
+	_settings.add_child(_button(Texts.t("new_day"), _restart_day))
 	_sound_button = _button("", _toggle_sound)
 	_settings.add_child(_sound_button)
 	_show_sound()
-	_settings.add_child(_button("Tam Kutu", _show_box.bind(true)))
+	_settings.add_child(_button(Texts.t("full_box"), _show_box.bind(true)))
 	if OS.is_debug_build():
 		_locks_button = _button("", _toggle_locks)
 		_settings.add_child(_locks_button)
@@ -141,7 +143,7 @@ func _build_settings() -> void:
 ## ayıklama derlemesinde taklit edilir. Fiyat mağazadan gelecek; koda yazılmaz.
 func _build_box() -> void:
 	_box = _page()
-	_box.add_child(_label("Tam Kutu", 72))
+	_box.add_child(_label(Texts.t("full_box"), 72))
 	var toys := _row(_box)
 	for path: String in Store.PAID_TOYS.values():
 		var tex := Piece.tex(path)
@@ -158,11 +160,11 @@ func _build_box() -> void:
 	var row := _row(_box)
 	_buy_button = _button("", _buy)
 	row.add_child(_buy_button)
-	row.add_child(_button("  Satın alımı geri yükle  ", _restore))
+	row.add_child(_button(_padded("restore"), _restore))
 	var back := _row(_box)
-	back.add_child(_button("  Ayarlar  ", _show_box.bind(false)))
+	back.add_child(_button(_padded("settings"), _show_box.bind(false)))
 	if OS.is_debug_build():
-		_revoke_button = _button("  Deneme: geri al  ", _revoke)
+		_revoke_button = _button(_padded("debug_revoke"), _revoke)
 		back.add_child(_revoke_button)
 
 
@@ -175,7 +177,7 @@ func _change_minutes(step: int) -> void:
 	var minutes := clampi(int(Save.data["settings"].get("bedtime_minutes", 20)) + step, 0, 60)
 	Save.data["settings"]["bedtime_minutes"] = minutes
 	Save.save_game()
-	_minutes_label.text = "Uyku vakti: " + ("kapalı" if minutes == 0 else "%d dk sonra" % minutes)
+	_minutes_label.text = Texts.t("bedtime_off") if minutes == 0 else Texts.t("bedtime_in") % minutes
 
 
 func _toggle_sound() -> void:
@@ -187,7 +189,7 @@ func _toggle_sound() -> void:
 
 
 func _show_sound() -> void:
-	_sound_button.text = "Ses: " + ("açık" if bool(Save.data["settings"].get("sound", true)) else "kapalı")
+	_sound_button.text = Texts.t("sound_on" if bool(Save.data["settings"].get("sound", true)) else "sound_off")
 
 
 ## Yalnızca hata ayıklama derlemesinde: kilitli dükkân görünümünü dener.
@@ -214,26 +216,28 @@ func _revoke() -> void:
 
 func _refresh_store() -> void:
 	var owned := Store.has_full_box()
-	if owned:
-		_box_label.text = "Tam Kutu açık: bütün oyuncaklar sizin."
-	else:
-		_box_label.text = "Bütün oyuncaklar tek seferlik satın almayla açılır.\nAbonelik yok, reklam yok. Fırın, Pazar ve Çiçekçi her zaman ücretsiz."
+	_box_label.text = Texts.t("box_owned" if owned else "box_pitch")
 	_buy_button.disabled = owned or not Store.can_purchase()
 	if owned:
-		_buy_button.text = "  Satın alındı  "
+		_buy_button.text = _padded("buy_bought")
 	elif Store.can_purchase():
-		_buy_button.text = "  Satın al (deneme)  "
+		_buy_button.text = _padded("debug_buy")
 	else:
-		_buy_button.text = "  Yakında  "
+		_buy_button.text = _padded("buy_soon")
 	if _revoke_button != null:
 		_revoke_button.visible = owned
 	if _locks_button != null:
-		_locks_button.text = "  Deneme: kilitler " + ("açık" if Store.preview_locks else "kapalı") + "  "
+		_locks_button.text = _padded("debug_locks_on" if Store.preview_locks else "debug_locks_off")
 
 
 func _restart_day() -> void:
 	Bedtime.reset()
 	get_tree().change_scene_to_file(STREET)
+
+
+## Yan yana duran düğmelerde yazının iki yanına boşluk bırakır.
+func _padded(key: String) -> String:
+	return "  " + Texts.t(key) + "  "
 
 
 func _label(text: String, font_size: int) -> Label:

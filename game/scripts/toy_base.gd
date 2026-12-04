@@ -32,11 +32,6 @@ func _hint() -> void:
 		pieces.pick_random().nudge()
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		get_tree().change_scene_to_file(STREET)
-
-
 ## Diğer düğümlerden sonra çağrılır ki düğme en üstte çizilsin.
 func _add_home_button() -> void:
 	_home = RoundButton.new()

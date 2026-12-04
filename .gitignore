@@ -9,3 +9,6 @@ game/android/
 *.keystore
 *.jks
 *.aab
+
+# iOS StoreKit cercevelerinin derleme sirasindaki kopyasi (asli tools/ios/godot-iap)
+game/addons/godot-iap/

@@ -1,10 +1,11 @@
 extends Node
 ## Satın alma arayüzü. Android sürümünde resmi Google Play Billing eklentisiyle
-## (addons/GodotGooglePlayBilling, sürüm 3.x, BillingClient sınıfı) çalışır. Eklentinin
-## Android tarafı yoksa (masaüstü, editör, testler, gradle'sız hata ayıklama APK'sı)
-## satın alma yalnızca hata ayıklama derlemesinde taklit edilir.
+## (addons/GodotGooglePlayBilling, sürüm 3.x, BillingClient sınıfı), iOS'ta StoreKit 2 ile
+## (scripts/store_apple.gd, aynı arayüzü sunan köprü) çalışır. İkisi de yoksa (masaüstü,
+## editör, testler, gradle'sız hata ayıklama APK'sı) satın alma yalnızca hata ayıklama
+## derlemesinde taklit edilir.
 ##
-## Ürün: "full_box" — Play Console'da tek seferlik (tüketilmeyen) uygulama içi ürün.
+## Ürün: "full_box" — iki mağazada da tek seferlik (tüketilmeyen) uygulama içi ürün.
 ## Sahiplik Save.data içinde önbellektir; asıl kaynak mağazadır. Mağazanın TAM listesi
 ## (query_purchases yanıtı, response_code OK) geldiğinde sahiplik ona göre düzeltilir:
 ## iade edilen satın alma kilitlenir. Kısmi güncellemeler (on_purchase_updated) ve hatalı
@@ -23,6 +24,7 @@ const PAID_TOYS := {
 	"aquarium": "res://assets/street/shop_aquarium.png",
 }
 
+const StoreApple := preload("res://scripts/store_apple.gd")
 const PLUGIN := "GodotGooglePlayBilling"
 const CLIENT_SCRIPT := "res://addons/GodotGooglePlayBilling/BillingClient.gd"
 ## BillingClient sabitleri (eklenti yokken de derlensin diye burada sayı olarak).
@@ -51,6 +53,8 @@ var _product_ready := false  # ürün ayrıntıları geldi mi (satın almadan ö
 func _ready() -> void:
 	if Engine.has_singleton(PLUGIN) and ResourceLoader.exists(CLIENT_SCRIPT):
 		attach_billing(load(CLIENT_SCRIPT).new())
+	elif StoreApple.is_available():
+		attach_billing(StoreApple.new())  # iOS: StoreKit 2, aynı arayüz
 
 
 ## Mağaza istemcisini bağlar. Testler aynı sinyal ve yöntemlere sahip sahte bir düğüm verir.

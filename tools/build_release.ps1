@@ -11,7 +11,19 @@ $ErrorActionPreference = "Stop"
 # Betik hangi klasörden çalıştırılırsa çalıştırılsın depo kökünde çalış.
 Set-Location (Split-Path $PSScriptRoot -Parent)
 
-# 1. Ortam değişkenlerini denetle
+# 1. Ortam değişkenlerini denetle. Tanımlı değillerse depo dışındaki varsayılan
+#    anahtar klasörü kullanılır ($HOME\mahallo-keys\: keystore + parola dosyası).
+$KeyDir = Join-Path $HOME "mahallo-keys"
+if (-not $env:GODOT_ANDROID_KEYSTORE_RELEASE_PATH -and (Test-Path "$KeyDir\mahallo-upload.keystore")) {
+    $env:GODOT_ANDROID_KEYSTORE_RELEASE_PATH = "$KeyDir\mahallo-upload.keystore"
+}
+if (-not $env:GODOT_ANDROID_KEYSTORE_RELEASE_USER) {
+    $env:GODOT_ANDROID_KEYSTORE_RELEASE_USER = "mahallo"
+}
+if (-not $env:GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD -and (Test-Path "$KeyDir\mahallo-upload.password.txt")) {
+    $env:GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD = (Get-Content -Raw "$KeyDir\mahallo-upload.password.txt").Trim()
+}
+
 if (-not $env:GODOT_ANDROID_KEYSTORE_RELEASE_PATH -or -not (Test-Path $env:GODOT_ANDROID_KEYSTORE_RELEASE_PATH)) {
     Write-Error "GODOT_ANDROID_KEYSTORE_RELEASE_PATH ayarlı değil ya da dosya bulunamadı!`nLütfen önce tools/make_keystore.ps1 ile anahtar üretip yolunu tanımlayın."
     exit 1

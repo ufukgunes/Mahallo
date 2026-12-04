@@ -83,6 +83,18 @@ Play Store imzalı bir AAB ister; bu, Gradle derlemesiyle üretilir.
    ```
    Çıktı: `build/mahallo-release.aab`.
 
+   Kısa yol: anahtar `%USERPROFILE%\mahallo-keys\mahallo-upload.keystore` ve parolası aynı
+   klasörde `mahallo-upload.password.txt` içindeyse `powershell -File tools/build_release.ps1`
+   ortam değişkeni istemeden derler.
+
+### iOS derlemesi
+
+Mac gerekmez: GitHub → Actions → "iOS (TestFlight)" → Run workflow. İş akışı
+(`.github/workflows/ios.yml`) Xcode projesini dışa aktarır, arşivler, Apple'ın bulut
+sertifikalarıyla imzalar ve TestFlight'a yükler. Gereken GitHub Secrets ve StoreKit
+çerçevelerinin kökeni: `tools/ios/README.md`. iOS'ta derleme numarası her çalıştırmada
+otomatik artar.
+
 Her mağaza yüklemesinden önce `game/export_presets.cfg` içinde iki ön ayarda da
 `version/code` değerini bir artırın ve `version/name` değerini güncelleyin.
 

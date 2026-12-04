@@ -213,7 +213,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 	for i in 3:
 		_bubble(point + Vector2(randf_range(-26.0, 26.0), i * 30.0), 12.0 + i * 5.0)
-	Sfx.play("tap")
+	Sfx.play("bubble")
 
 
 ## Arka: duvar (ve varsa arka plan görseli). Balıkçı bunun önünde durur.

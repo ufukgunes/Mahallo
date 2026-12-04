@@ -79,7 +79,7 @@ Kronolojik sırayla alınan mimari kararlar ve yapılan güncellemeler:
   * `tools/tests/test_tablets.gd`: 4 farklı en-boy oranında çalışan 16 denetimli test paketi eklendi.
   * `game/scripts/street.gd`: Ultra geniş ekranlarda açılışta kameranın dünya sınırları dışına taşmaması için `clamp` eklendi.
 
-### [2026-12-04] Release Keystore ve AAB Derleme Betikleri
+### [2026-12-04] Release Keystore ve AAB Derleme Betikleri (Commit: `b4d055e`)
 * **Karar:** Google Play için imzalı AAB üretimini otomatikleştirmek.
 * **Yapılanlar:**
   * `tools/make_keystore.ps1`: Otomatik `keytool` tespitiyle 2048-bit RSA yükleme anahtarı üreten PowerShell betiği.

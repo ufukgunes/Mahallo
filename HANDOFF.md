@@ -24,7 +24,7 @@
 * **Tarih:** 4 Aralık 2026
 * **Geliştirici:** Ufuk Güneş (`ufukgunes@msn.com`)
 * **Oyun Durumu:** Prototip tam işlevsel. 6 oyuncağın tamamı (**Fırın, Pazar, Çiçekçi, Müzik, Terzi, Akvaryum**) ve ana sokak çalışıyor.
-* **Test Durumu:** `tools/tests/run.py` altında 8 test modülü (**188 denetim**) %100 başarıyla geçiyor. Sıfır ağ kodu kuralı doğrulanıyor.
+* **Test Durumu:** `tools/tests/run.py` altında 9 test modülü (**207 denetim**) %100 başarıyla geçiyor. Sıfır ağ kodu kuralı doğrulanıyor.
 * **Git Durumu:** `main` dalı temiz (`working tree clean`). Yerel git e-postası `ufukgunes@msn.com` olarak ayarlı.
 
 ---
@@ -93,6 +93,13 @@ Kronolojik sırayla alınan mimari kararlar ve yapılan güncellemeler:
 * **Gizlilik:** Tek kopya `docs/privacy.html` (`store/privacy.html` silindi). Billing 9.1 `com.google.android.datatransport` üzerinden INTERNET ve ACCESS_NETWORK_STATE izni getiriyor (Google'ın kendi kayıtları); geliştiricinin kararıyla bu iki izin `game/addons/mahallo_no_network` export eklentisi (`tools:node="remove"`) ile kaldırıldı. Derlenen AAB'de yalnızca `com.android.vending.BILLING` izni kaldığı doğrulandı; gizlilik metni "internet izni yok" olarak güncellendi.
 * **Betikler:** `build_release.ps1` her klasörden çalışır; `make_keystore.ps1` anahtarı varsayılan olarak depo dışına (`$HOME\mahallo-keys\`) yazar.
 
+### [2026-12-04] Mağaza hazırlığı: GitHub, yükleme anahtarı, iOS hattı (Claude Code)
+* **GitHub:** Commit'ler gönderildi; Pages `main`/`docs` ile açıldı, gizlilik adresi yayında.
+* **Android:** Yükleme anahtarı rastgele parolayla `$HOME\mahallo-keys\` altında üretildi (parola aynı klasörde, depo dışında). `build_release.ps1` ikisini kendisi okur. İmzalı AAB'de yalnızca `BILLING` izni var.
+* **iOS satın alma:** OpenIAP `godot-iap` 4.6.2'nin (StoreKit 2, MIT) yalnızca yerel çerçeveleri alındı, `tools/ios/godot-iap/` altında durur ve yalnızca iOS derlemesinde `game/addons/` içine kopyalanır. Böylece masaüstünde ve Android'de GDExtension hatası çıkmaz, Android'e ikinci bir faturalandırma kütüphanesi girmez. Paketin 2.600 satırlık sarmalayıcısı yerine `game/scripts/store_apple.gd` BillingClient arayüzünü taklit eder; `store.gd`'nin sahiplik ve iade mantığı iki mağazada aynıdır. Test: `test_store_apple.gd`.
+* **iOS derleme:** `export_presets.cfg` → "iOS" (iOS 17, iPhone+iPad, kamera kapalı, opak 1024 simge). `.github/workflows/ios.yml`: macOS çalıştırıcısında dışa aktarır, `fix_ios_embed.sh` ile çerçeveleri gömer, arşivler, API anahtarıyla bulut imzalar, TestFlight'a yükler. Secrets henüz girilmedi.
+* **Durum takibi:** `store/play_status.md`, `store/appstore_status.md`.
+
 ---
 
 ## 4. Geliştirici Tarafında Bekleyen Harici Adımlar (Immediate Developer Actions)
@@ -148,7 +155,7 @@ Aşağıdaki adımlar geliştiricinin kendi hesap ve ortamında yürüteceği i�
 ## 6. Hızlı Komutlar Referansı
 
 ```powershell
-# Bütün testleri ve ağ kodu güvenlik taramasını çalıştır (8 test, 188 denetim)
+# Bütün testleri ve ağ kodu güvenlik taramasını çalıştır (9 test, 207 denetim)
 tools\.venv\Scripts\python.exe tools\tests\run.py
 
 # Belirli bir testi çalıştır (örn. tablets, toys, characters, parent)

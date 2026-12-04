@@ -11,9 +11,9 @@ Durum işaretleri: ✅ bitti · 🟡 sürüyor · ⬜ başlanmadı · ⛔ bir ş
 ## Şu an
 
 - **Son güncelleme:** 4 Aralık 2026
-- **Aşama:** Hesap hazır; uygulama henüz Play Console'a yüklenmedi.
-- **Sıradaki adım:** Commit'leri GitHub'a göndermek ve GitHub Pages'i açmak (gizlilik adresi şu an 404 veriyor).
-- **Sizden beklenen:** §1'deki ❔ satırları.
+- **Aşama:** İmzalı AAB hazır (`build/mahallo-release.aab`); Play Console'da uygulama henüz oluşturulmadı.
+- **Sıradaki adım:** Play Console'da uygulamayı oluşturup AAB'yi dahili test kanalına yüklemek (adım 8–9). Tarayıcıda sizin girişiniz gerekiyor.
+- **Sizden beklenen:** Play Console'a giriş, ardından §1'deki ❔ satırları.
 
 ## 1. Bilgiler (sır olmayanlar)
 
@@ -26,9 +26,9 @@ Durum işaretleri: ✅ bitti · 🟡 sürüyor · ⬜ başlanmadı · ⛔ bir ş
 | Ödeme profili (satıcı hesabı) | ❔ Ücretli ürün oluşturmak için gerekli |
 | Tam Kutu fiyatı | ❔ |
 | Kategori | Öneri: Uygulama → Eğitim |
-| Gizlilik politikası | `https://ufukgunes.github.io/Mahallo/privacy.html` (henüz yayında değil) |
+| Gizlilik politikası | `https://ufukgunes.github.io/Mahallo/privacy.html` (yayında) |
 | Sürüm | `version/code` 1 · `version/name` 0.1.0 |
-| Yükleme anahtarı | `$HOME\mahallo-keys\` altında olacak; 4 Aralık'ta orada değildi |
+| Yükleme anahtarı | `$HOME\mahallo-keys\mahallo-upload.keystore` (alias `mahallo`); parolası aynı klasörde `mahallo-upload.password.txt`. İkisini parola yöneticisine ya da şifreli bir yedeğe kopyalayın. Sertifika SHA-256: `6F:9B:B4:92:…:1C:98:90` |
 
 ## 2. Adımlar
 
@@ -36,11 +36,11 @@ Durum işaretleri: ✅ bitti · 🟡 sürüyor · ⬜ başlanmadı · ⛔ bir ş
 |---|---|---|---|---|
 | 1 | Play Console geliştirici hesabı | Siz | ✅ | 4 Aralık'ta hazır olduğu bildirildi |
 | 2 | Kimlik ve iletişim doğrulaması | Siz | ❔ | |
-| 3 | Yerel commit'leri GitHub'a göndermek | Claude | ⬜ | `main` 6 commit önde |
-| 4 | GitHub Pages'i `main` / `docs` ile açmak | Claude | ⬜ | Repo herkese açık; Pages kapalı, adres 404 |
-| 5 | Billing ağ izinleri kararı | Claude | 🟡 | `game/addons/mahallo_no_network/` iki izni kaldırıyor; henüz commit'lenmedi, dahili testte satın almanın çalıştığı doğrulanmalı |
-| 6 | Yükleme anahtarını (keystore) üretmek | Siz | ⬜ | `tools/make_keystore.ps1`; parolayı yalnızca siz bilirsiniz |
-| 7 | İmzalı AAB derlemek | Claude | ⬜ | `tools/build_release.ps1` → `build/mahallo-release.aab`; izin listesine bakılacak |
+| 3 | Yerel commit'leri GitHub'a göndermek | Claude | ✅ | 4 Aralık |
+| 4 | GitHub Pages'i `main` / `docs` ile açmak | Claude | ✅ | Gizlilik adresi 200 veriyor |
+| 5 | Billing ağ izinleri kararı | Claude | 🟡 | İzinler kaldırıldı (`3a9d49c`); AAB'de yalnızca `BILLING` var. Dahili testte satın almanın çalıştığı doğrulanacak (adım 13) |
+| 6 | Yükleme anahtarını (keystore) üretmek | Claude | ✅ | Rastgele parolayla, depo dışında; yedeklemeyi unutmayın |
+| 7 | İmzalı AAB derlemek | Claude | ✅ | `build/mahallo-release.aab` (64 MB), imza doğrulandı, sürüm 1 / 0.1.0 |
 | 8 | Play Console'da uygulamayı oluşturmak | Siz | ⬜ | Ad Mahallo, varsayılan dil Türkçe, ücretsiz, Uygulama |
 | 9 | AAB'yi dahili test kanalına yüklemek, Play App Signing'i kabul etmek | Siz | ⬜ | |
 | 10 | Ödeme profilini bağlamak | Siz | ❔ | Ürün oluşturmadan önce gerekli |
@@ -57,4 +57,5 @@ Durum işaretleri: ✅ bitti · 🟡 sürüyor · ⬜ başlanmadı · ⛔ bir ş
 
 En yeni üstte. Her satır: tarih, ne oldu, kim.
 
+- **2026-12-04** — Commit'ler gönderildi, GitHub Pages açıldı (gizlilik adresi yayında). Yükleme anahtarı üretildi; `build_release.ps1` anahtarı ve parolayı varsayılan klasörden kendisi okuyor. İmzalı AAB derlendi: imza doğru, izinlerde yalnızca `BILLING` var, `INTERNET` yok. — Claude
 - **2026-12-04** — Takip dosyası açıldı. Durum denetlendi: repo herkese açık, Pages kapalı (404), `main` 6 commit önde, keystore varsayılan yerde yok, `build/` altında eski bir AAB var (hangi anahtarla imzalandığı belli değil, yeniden derlenecek). — Claude

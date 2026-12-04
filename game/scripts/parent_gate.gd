@@ -32,7 +32,6 @@ func _ready() -> void:
 	home.position = Vector2(110, 110)
 	home.pressed.connect(func() -> void: get_tree().change_scene_to_file(STREET))
 	add_child(home)
-	Store.changed.connect(_refresh_store)
 	_build_gate()
 
 
@@ -102,6 +101,9 @@ func _unlock() -> void:
 	_build_box()
 	_change_minutes(0)
 	_refresh_store()
+	# Tam Kutu sayfası artık var: mağazadan gelen değişiklikler ona yansır.
+	Store.changed.connect(_refresh_store)
+	Store.refresh()
 	# Kilitli bir dükkândan gelindiyse doğrudan Tam Kutu sayfası açılır.
 	_show_box(Store.gate_intent == Store.FULL_BOX)
 	Store.gate_intent = ""
@@ -140,13 +142,13 @@ func _build_settings() -> void:
 	_settings.add_child(_sound_button)
 	_show_sound()
 	_settings.add_child(_button(Texts.t("full_box"), _show_box.bind(true)))
-	if OS.is_debug_build():
+	if OS.is_debug_build() and not Store.has_store():
 		_locks_button = _button("", _toggle_locks)
 		_settings.add_child(_locks_button)
 
 
-## Tam Kutu sayfası. Satın alma taslaktır: gerçek mağaza bağlanana kadar yalnızca hata
-## ayıklama derlemesinde taklit edilir. Fiyat mağazadan gelecek; koda yazılmaz.
+## Tam Kutu sayfası. Satın alma Google Play üzerinden yapılır; mağaza yoksa yalnızca hata
+## ayıklama derlemesinde taklit edilir. Fiyat mağazadan gelir; koda yazılmaz.
 func _build_box() -> void:
 	_box = _page()
 	_box.add_child(_label(Texts.t("full_box"), 72))
@@ -169,7 +171,7 @@ func _build_box() -> void:
 	row.add_child(_button(_padded("restore"), _restore))
 	var back := _row(_box)
 	back.add_child(_button(_padded("settings"), _show_box.bind(false)))
-	if OS.is_debug_build():
+	if OS.is_debug_build() and not Store.has_store():
 		_revoke_button = _button(_padded("debug_revoke"), _revoke)
 		back.add_child(_revoke_button)
 
@@ -226,15 +228,16 @@ func _refresh_store() -> void:
 	_buy_button.disabled = owned or not Store.can_purchase()
 	if owned:
 		_buy_button.text = _padded("buy_bought")
-	elif Store.can_purchase():
-		if Store.price_text != "":
-			_buy_button.text = "  " + Texts.t("buy") + " (" + Store.price_text + ")  "
-		elif OS.is_debug_build() and Store._billing == null:
-			_buy_button.text = _padded("debug_buy")
-		else:
-			_buy_button.text = _padded("buy")
+	elif Store.pending:
+		_buy_button.text = _padded("buy_pending")
+	elif not Store.can_purchase():
+		_buy_button.text = _padded("buy_offline" if Store.has_store() else "buy_soon")
+	elif not Store.has_store():
+		_buy_button.text = _padded("debug_buy")
+	elif Store.price_text != "":
+		_buy_button.text = "  " + Texts.t("buy") + " (" + Store.price_text + ")  "
 	else:
-		_buy_button.text = _padded("buy_soon")
+		_buy_button.text = _padded("buy")
 	if _revoke_button != null:
 		_revoke_button.visible = owned
 	if _locks_button != null:

@@ -1,11 +1,14 @@
 extends Node
-## Satın alma arayüzü: Android'de Google Play Billing (resmi eklenti) ile çalışır,
-## diğer platformlarda ve masaüstünde hata ayıklama (mock) davranışına döner.
+## Satın alma arayüzü. Android sürümünde resmi Google Play Billing eklentisiyle
+## (addons/GodotGooglePlayBilling, sürüm 3.x, BillingClient sınıfı) çalışır. Eklentinin
+## Android tarafı yoksa (masaüstü, editör, testler, gradle'sız hata ayıklama APK'sı)
+## satın alma yalnızca hata ayıklama derlemesinde taklit edilir.
 ##
-## Eklenti: Engine.has_singleton("GodotGooglePlayBilling")
-## Ürün: "full_box" (tek seferlik uygulama içi satın alma / non-consumable).
-## Sahiplik bilgisi Save.data içinde yerel önbellek olarak tutulur; asıl kaynak
-## mağazadır ve bağlantı kurulduğunda otomatik doğrulanır.
+## Ürün: "full_box" — Play Console'da tek seferlik (tüketilmeyen) uygulama içi ürün.
+## Sahiplik Save.data içinde önbellektir; asıl kaynak mağazadır. Mağazanın TAM listesi
+## (query_purchases yanıtı, response_code OK) geldiğinde sahiplik ona göre düzeltilir:
+## iade edilen satın alma kilitlenir. Kısmi güncellemeler (on_purchase_updated) ve hatalı
+## yanıtlar sahipliği asla kaldırmaz; internetsiz açılışta Tam Kutu kaybolmaz.
 
 signal changed
 
@@ -20,57 +23,73 @@ const PAID_TOYS := {
 	"aquarium": "res://assets/street/shop_aquarium.png",
 }
 
-## Kilitler açıkken ücretsiz olmayan oyuncaklar Tam Kutu olmadan kilitli görünür.
-## Ebeveyn panelinden denemek için açılır, kaydedilmez.
+const PLUGIN := "GodotGooglePlayBilling"
+const CLIENT_SCRIPT := "res://addons/GodotGooglePlayBilling/BillingClient.gd"
+## BillingClient sabitleri (eklenti yokken de derlensin diye burada sayı olarak).
+const RESPONSE_OK := 0  # BillingResponseCode.OK
+const RESPONSE_USER_CANCELED := 1
+const RESPONSE_ITEM_ALREADY_OWNED := 7
+const STATE_PURCHASED := 1  # PurchaseState.PURCHASED
+const STATE_PENDING := 2  # PurchaseState.PENDING
+const TYPE_INAPP := 0  # ProductType.INAPP
+
+## Kilitlerin denenmesi (yalnızca mağaza yokken anlamlı): ebeveyn panelinden açılır,
+## kaydedilmez. Mağaza bağlıyken kilitler her zaman etkindir.
 var preview_locks := false
 ## Yetişkin kapısı geçilince hangi sayfanın açılacağı: "" ayarlar, FULL_BOX satın alma.
 var gate_intent := ""
-## Mağazadan çekilen yerel fiyat metni (örn. "₺149,99" ya da "$4.99").
+## Mağazadan gelen yerel fiyat metni (örn. "₺149,99"). Fiyat koda yazılmaz.
 var price_text := ""
+## Ödemesi henüz tamamlanmamış (PENDING) bir Tam Kutu satın alımı var mı?
+var pending := false
 
-var _billing: Object = null
+var _billing: Node = null  # BillingClient (ya da testlerde aynı arayüzlü sahte düğüm)
 var _is_connected := false
+var _product_ready := false  # ürün ayrıntıları geldi mi (satın almadan önce şart)
 
 
 func _ready() -> void:
-	if Engine.has_singleton("GodotGooglePlayBilling"):
-		_billing = Engine.get_singleton("GodotGooglePlayBilling")
-		_connect_billing_signals()
-		_billing.start_connection()
+	if Engine.has_singleton(PLUGIN) and ResourceLoader.exists(CLIENT_SCRIPT):
+		attach_billing(load(CLIENT_SCRIPT).new())
 
 
-func _connect_billing_signals() -> void:
+## Mağaza istemcisini bağlar. Testler aynı sinyal ve yöntemlere sahip sahte bir düğüm verir.
+func attach_billing(client: Node) -> void:
+	_billing = client
+	add_child(client)
+	client.connected.connect(_on_connected)
+	client.disconnected.connect(_on_disconnected)
+	client.connect_error.connect(_on_connect_error)
+	client.query_product_details_response.connect(_on_product_details)
+	client.query_purchases_response.connect(_on_query_purchases)
+	client.on_purchase_updated.connect(_on_purchase_updated)
+	client.acknowledge_purchase_response.connect(_on_acknowledged)
+	client.start_connection()
+	changed.emit()
+
+
+## Gerçek mağaza bağlı mı? Değilse satın alma yalnızca hata ayıklamada taklit edilir.
+func has_store() -> bool:
+	return _billing != null
+
+
+## Bağlantı koptuysa yeniden dener; bağlıysa satın alımları tazeler. Satın alma
+## sayfası her açıldığında çağrılır.
+func refresh() -> void:
 	if _billing == null:
 		return
-	if _billing.has_signal("connected"):
-		_billing.connected.connect(_on_connected)
-	if _billing.has_signal("disconnected"):
-		_billing.disconnected.connect(_on_disconnected)
-	if _billing.has_signal("connect_error"):
-		_billing.connect_error.connect(_on_connect_error)
-	if _billing.has_signal("purchases_updated"):
-		_billing.purchases_updated.connect(_on_purchases_updated)
-	if _billing.has_signal("purchase_error"):
-		_billing.purchase_error.connect(_on_purchase_error)
-	if _billing.has_signal("product_details_query_completed"):
-		_billing.product_details_query_completed.connect(_on_product_details_query_completed)
-	elif _billing.has_signal("sku_details_query_completed"):
-		_billing.sku_details_query_completed.connect(_on_product_details_query_completed)
-	if _billing.has_signal("purchase_acknowledged"):
-		_billing.purchase_acknowledged.connect(_on_purchase_acknowledged)
-	if _billing.has_signal("query_purchases_response"):
-		_billing.query_purchases_response.connect(_on_query_purchases_response)
+	if _is_connected:
+		_billing.query_purchases(TYPE_INAPP)
+		if not _product_ready:
+			_billing.query_product_details(PackedStringArray([FULL_BOX]), TYPE_INAPP)
+	else:
+		_billing.start_connection()
 
 
 func _on_connected() -> void:
 	_is_connected = true
-	# Önceki satın alımları sorgula (restore)
-	_billing.query_purchases("inapp")
-	# Ürün detaylarını ve fiyatını çek
-	if _billing.has_method("query_product_details"):
-		_billing.query_product_details([FULL_BOX], "inapp")
-	elif _billing.has_method("query_sku_details"):
-		_billing.query_sku_details([FULL_BOX], "inapp")
+	_billing.query_purchases(TYPE_INAPP)
+	_billing.query_product_details(PackedStringArray([FULL_BOX]), TYPE_INAPP)
 	changed.emit()
 
 
@@ -84,54 +103,71 @@ func _on_connect_error(_code: int, _message: String) -> void:
 	changed.emit()
 
 
-func _on_product_details_query_completed(products: Array) -> void:
-	for p: Dictionary in products:
-		var id: String = p.get("product_id", p.get("sku", ""))
-		if id == FULL_BOX:
-			if p.has("one_time_purchase_offer_details"):
-				var offer: Dictionary = p["one_time_purchase_offer_details"]
-				price_text = String(offer.get("formatted_price", ""))
-			elif p.has("price"):
-				price_text = String(p.get("price", ""))
-			changed.emit()
-			break
+func _on_product_details(response: Dictionary) -> void:
+	if int(response.get("response_code", -1)) != RESPONSE_OK:
+		return
+	for p: Dictionary in response.get("product_details", []):
+		if p.get("product_id", "") != FULL_BOX:
+			continue
+		_product_ready = true
+		var offers: Array = p.get("one_time_purchase_offer_details_list", [])
+		if not offers.is_empty():
+			price_text = String(offers[0].get("formatted_price", ""))
+		changed.emit()
+		return
 
 
-func _on_purchases_updated(purchases: Array) -> void:
-	_process_purchases(purchases)
+## Mağazadaki bütün satın alımlar: sahipliğin asıl kaynağı.
+func _on_query_purchases(response: Dictionary) -> void:
+	if int(response.get("response_code", -1)) != RESPONSE_OK:
+		return  # hata ya da internet yok: önbellekteki sahiplik korunur
+	var state := _full_box_state(response.get("purchases", []))
+	pending = state == STATE_PENDING
+	if state == STATE_PURCHASED:
+		_set_full_box(true)
+	elif state != STATE_PENDING and has_full_box():
+		_set_full_box(false)  # mağazada yok: iade edilmiş ya da iptal
+	else:
+		changed.emit()
 
 
-func _on_query_purchases_response(result: Dictionary) -> void:
-	var purchases: Array = result.get("purchases", [])
-	_process_purchases(purchases)
+## Satın alma akışının sonucu ya da bekleyen ödemenin değişmesi. Yalnızca ekler.
+func _on_purchase_updated(response: Dictionary) -> void:
+	var code := int(response.get("response_code", -1))
+	if code == RESPONSE_ITEM_ALREADY_OWNED:
+		_billing.query_purchases(TYPE_INAPP)
+		return
+	if code != RESPONSE_OK:
+		changed.emit()  # vazgeçildi ya da hata: düğme eski hâline döner
+		return
+	var state := _full_box_state(response.get("purchases", []))
+	pending = state == STATE_PENDING
+	if state == STATE_PURCHASED:
+		_set_full_box(true)
+	else:
+		changed.emit()
 
 
-func _process_purchases(purchases: Array) -> void:
-	var found_full_box := false
+## Tam Kutu'nun durumunu döndürür (yoksa 0). Onaylanmamış satın alımı onaylar:
+## tüketilmeyen ürün 3 gün içinde onaylanmazsa Google parayı iade eder.
+func _full_box_state(purchases: Array) -> int:
+	var best := 0
 	for p: Dictionary in purchases:
-		var state := int(p.get("purchase_state", 1))
-		# 1 = PURCHASED (BillingClient.PurchaseState.PURCHASED)
-		if state == 1:
-			var products: Array = p.get("products", [p.get("sku", "")])
-			if FULL_BOX in products:
-				found_full_box = true
-				_set_full_box(true)
-				var is_ack := bool(p.get("is_acknowledged", false))
-				var token := String(p.get("purchase_token", ""))
-				if not is_ack and token != "" and _billing != null:
-					_billing.acknowledge_purchase(token)
-	if not found_full_box and _billing != null and not OS.is_debug_build():
-		# Mağazada kayıt yoksa ve sürüm derlemesiyse yetkiyi kaldır
-		if has_full_box():
-			_set_full_box(false)
+		if not (FULL_BOX in Array(p.get("product_ids", []))):
+			continue
+		var state := int(p.get("purchase_state", 0))
+		if state == STATE_PURCHASED:
+			if not bool(p.get("is_acknowledged", false)) and String(p.get("purchase_token", "")) != "":
+				_billing.acknowledge_purchase(String(p["purchase_token"]))
+			return STATE_PURCHASED
+		if state == STATE_PENDING:
+			best = STATE_PENDING
+	return best
 
 
-func _on_purchase_acknowledged(_token: String) -> void:
-	_set_full_box(true)
-
-
-func _on_purchase_error(_code: int, _message: String) -> void:
-	changed.emit()
+func _on_acknowledged(_response: Dictionary) -> void:
+	# Onay başarısızsa bir sonraki query_purchases yeniden dener; sahiplik zaten verildi.
+	pass
 
 
 func has_full_box() -> bool:
@@ -139,44 +175,41 @@ func has_full_box() -> bool:
 
 
 func is_unlocked(toy_id: String) -> bool:
-	return not preview_locks or toy_id in FREE_TOYS or has_full_box()
+	var locks := preview_locks or has_store()
+	return not locks or toy_id in FREE_TOYS or has_full_box()
 
 
 ## Satın alma şu an yapılabilir mi?
 func can_purchase() -> bool:
+	if has_full_box():
+		return false
 	if _billing != null:
-		return _is_connected and not has_full_box()
+		return _is_connected and _product_ready and not pending
 	return OS.is_debug_build()
 
 
-## Satın alma akışını başlatır.
+## Satın alma akışını başlatır. Mağazada sonuç sonradan (changed sinyaliyle) gelir;
+## dönen değer yalnızca akışın başlayıp başlamadığını söyler.
 func purchase_full_box() -> bool:
-	if _billing != null and _is_connected:
-		if has_full_box():
-			return false
-		var res: Variant
-		if _billing.has_method("purchase"):
-			res = _billing.purchase(FULL_BOX)
-		elif _billing.has_method("purchase_product"):
-			res = _billing.purchase_product(FULL_BOX)
-		return res == OK if res is int else true
-	elif can_purchase():
-		_set_full_box(true)
-		return true
-	return false
+	if not can_purchase():
+		return false
+	if _billing != null:
+		var res: Dictionary = _billing.purchase(FULL_BOX)
+		return int(res.get("response_code", -1)) == RESPONSE_OK
+	_set_full_box(true)  # mağaza yok: hata ayıklama derlemesinde taklit
+	return true
 
 
-## Mağazadan önceki satın alımları sorgular.
+## Mağazadan önceki satın alımları yeniden sorar (yeni cihaz, yeniden kurulum).
+## Sonuç changed sinyaliyle gelir; dönen değer şu anki sahipliktir.
 func restore() -> bool:
-	if _billing != null and _is_connected:
-		_billing.query_purchases("inapp")
-		return has_full_box()
+	refresh()
 	return has_full_box()
 
 
-## Yalnızca denemeler için: taklit satın alımı geri alır.
+## Yalnızca denemeler için: taklit satın alımı geri alır. Mağaza bağlıyken çalışmaz.
 func debug_revoke() -> void:
-	if OS.is_debug_build():
+	if OS.is_debug_build() and _billing == null:
 		_set_full_box(false)
 
 

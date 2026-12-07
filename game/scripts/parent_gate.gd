@@ -147,7 +147,7 @@ func _build_settings() -> void:
 		_settings.add_child(_locks_button)
 
 
-## Tam Kutu sayfası. Satın alma Google Play üzerinden yapılır; mağaza yoksa yalnızca hata
+## Tam Kutu sayfası. Satın alma Google Play ya da App Store üzerinden yapılır; mağaza yoksa yalnızca hata
 ## ayıklama derlemesinde taklit edilir. Fiyat mağazadan gelir; koda yazılmaz.
 func _build_box() -> void:
 	_box = _page()

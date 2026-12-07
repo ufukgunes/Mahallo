@@ -11,28 +11,30 @@ Durum işaretleri: ✅ bitti · 🟡 sürüyor · ⬜ başlanmadı · ⛔ bir ş
 
 ## Şu an
 
-- **Son güncelleme:** 4 Aralık 2026
-- **Aşama:** İlk derleme TestFlight'a yüklendi (derleme 41); Apple'ın işlemesi bekleniyor.
-- **Sıradaki adım:** TestFlight'ta iç test, `full_box` ürününü oluşturmak, mağaza sayfası, gizlilik ve yaş formları, ekran görüntüleri (adım 9–16). Bunları Claude tarayıcıdan ve API'den yürütür.
-- **Sizden beklenen:** Tam Kutu fiyatı; AB "trader" (DSA) beyanı (kimlik ve iletişim bilgisi, hesap düzeyinde).
+- **Son güncelleme:** 7 Aralık 2026
+- **Aşama:** Sürüm 1.0 incelemeye neredeyse hazır. Derleme 61 sürüme bağlı; metinler, ekran görüntüleri, gizlilik, yaş, fiyat ve `full_box` ürünü tamam.
+- **Sıradaki adım:** İnceleme iletişim telefonu ve DSA beyanı girilince incelemeye göndermek (ürün sürümle birlikte gider).
+- **Sizden beklenen:** Telefon numarası (+90…; inceleme iletişimi ve DSA için). DSA beyanında AB mağaza sayfasında herkese açık görünecek adres, telefon ve e-posta onayı; Apple telefona ve e-postaya doğrulama kodu gönderir.
 
 ## 1. Bilgiler (sır olmayanlar)
 
 | Konu | Değer |
 |---|---|
-| Bundle ID | `com.mahallo.app` (Android ile aynı; dışa aktarma ayarına yazıldı). Apple'da henüz kayıtlı değil |
+| Bundle ID | `com.mahallo.app` (Android ile aynı; dışa aktarma ayarına yazıldı). Apple'da kayıtlı |
 | Uygulama içi ürün kimliği | `full_box` (tüketilmeyen ürün; kod bunu bekliyor). Apple'da kimlik silinse bile yeniden kullanılamaz. |
 | Apple Team ID | `ND5K8R44TW` |
-| Hesap türü | ❔ Bireysel mi, kuruluş mu? (Mağazada satıcı adı buna göre görünür) |
+| Hesap türü | Bireysel |
 | Ücretli Uygulamalar Sözleşmesi, banka ve vergi | Aktif |
-| Tam Kutu fiyatı | Play ile aynı mı? ❔ |
-| Kategori | Öneri: Eğitim; Çocuklar bölümü, yaş aralığı 5 ve altı |
+| Tam Kutu fiyatı | 149,99 TL (temel bölge Türkiye; diğer ülkeler Apple'ın eşdeğer fiyatı). Ürün kimliği Apple'da `6843935680` |
+| Kategori | Eğitim; Çocuklar, 5 ve altı |
 | Gizlilik politikası adresi | `https://ufukgunes.github.io/Mahallo/privacy.html` (yayında; App Store'u da kapsıyor) |
 | Destek adresi (zorunlu) | `https://ufukgunes.github.io/Mahallo/` (yayında) |
 | Desteklenen cihazlar | iPhone + iPad, yatay ekran, en düşük iOS 17.0 (StoreKit çerçevesinin koşulu) |
 | Derleme yeri | GitHub Actions macOS çalıştırıcısı (repo herkese açık, dakikalar ücretsiz). Actions → "iOS (TestFlight)" → Run workflow |
 | GitHub Secrets | `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` — girildi |
-| AB "trader" (DSA) beyanı | ❔ App Store Connect uyarı veriyor; AB'de yayın için gerekli. Hesap düzeyinde, diğer uygulamalarınızı da kapsar |
+| AB "trader" (DSA) beyanı | 🟡 "Trader" seçilecek (uygulama içi satış var). Kullanıcı onay verdi; herkese açık iletişim bilgisi ve doğrulama kodları bekleniyor |
+| Satış bölgeleri | 174 ülke; Çin anakarası çıkarıldı (ICP lisansı ve güvenlik değerlendirmesi ister) |
+| Sürüm | Mağaza sürümü 1.0 = derlemedeki `short_version`. Yeni sürümde ikisi birlikte artırılır |
 
 ## 2. Adımlar
 
@@ -46,20 +48,22 @@ Durum işaretleri: ✅ bitti · 🟡 sürüyor · ⬜ başlanmadı · ⛔ bir ş
 | 6 | Godot iOS dışa aktarma ayarı | Claude | ✅ | `export_presets.cfg` → "iOS". Windows'ta Xcode projesi olarak denendi: şifreleme beyanı, gizlilik bildirimi, yatay ekran, iOS 17, 1024 simge doğru |
 | 7 | StoreKit eklentisi ve `store.gd` iOS yolu | Claude | ✅ | OpenIAP godot-iap 4.6.2 (StoreKit 2, MIT), yalnızca yerel kısım; köprü `game/scripts/store_apple.gd`. Test: `test_store_apple.gd` 19/19. Ayrıntı `tools/ios/README.md` |
 | 8 | GitHub Actions iş akışı: dışa aktar → Xcode ile derle → imzala → TestFlight'a yükle | Claude | ✅ | Çalışıyor: Xcode 26.3, imzasız arşiv + bulut imzası, derleme numarası = çalıştırma×10+deneme. İlk başarılı yükleme 4 Aralık (derleme 41) |
-| 9 | İlk TestFlight derlemesi, sizin cihazınızda deneme | Claude + siz | 🟡 | Derleme 41 işlendi, durumu "Ready to Submit". Tek uyarı ITMS-90725: Nisan 2027'den sonra yüklemeler iOS 27 SDK (Xcode 27) ister; şimdilik engel değil. Sonra TestFlight'ta kendinizi iç test kullanıcısı olarak ekleyip iPhone/iPad'de deneyeceksiniz |
-| 10 | `full_box` ürününü oluşturmak, fiyat, inceleme ekran görüntüsü | Siz | ⬜ | Tüketilmeyen ürün; ilk sürümle birlikte incelemeye gider |
+| 9 | İlk TestFlight derlemesi, sizin cihazınızda deneme | Claude + siz | 🟡 | Derleme 61 (1.0) işlendi. "Ekip" iç test grubuna eklendiniz: iPhone/iPad'de TestFlight uygulamasından kurup deneyin |
+| 10 | `full_box` ürününü oluşturmak, fiyat, inceleme ekran görüntüsü | Claude | ✅ | API ile: tüketilmeyen, 149,99 TL, Türkçe+İngilizce ad, inceleme notu ve satın alma sayfası görüntüsü. Durum: Ready to Submit |
 | 11 | Sandbox hesabıyla satın alma ve geri yükleme denemesi | Claude + siz | ⬜ | |
-| 12 | Uygulama Gizliliği formu: "Veri toplanmıyor" | Siz | ⬜ | Satın almayı Apple yürütür |
-| 13 | Yaş derecelendirmesi anketi ve Çocuklar kategorisi (5 ve altı) | Siz | ⬜ | Çocuklar kategorisi: reklam ve üçüncü taraf analiz yok; satın alma yetişkin kapısının arkasında (var) |
-| 14 | iPhone ve iPad ekran görüntüleri | Claude | ⬜ | Mevcut görüntüler 1920×1080; Apple'ın istediği boyutlar ayrı, yeniden üretilecek |
-| 15 | Mağaza metinleri: alt başlık (30), anahtar kelimeler (100), tanıtım metni (170) | Claude | ⬜ | Açıklama `store/listing_*.md` dosyalarından gelir |
-| 16 | İnceleme notu: yetişkin kapısı nasıl geçilir | Claude | ⬜ | İnceleyici satın alma ekranına ulaşabilmeli |
+| 12 | Uygulama Gizliliği formu: "Veri toplanmıyor" | Claude | ✅ | 7 Aralık'ta yayınlandı |
+| 13 | Yaş derecelendirmesi anketi ve Çocuklar kategorisi (5 ve altı) | Claude | ✅ | Hepsi "yok", ebeveyn denetimi var; Çocuklar 5 ve altı; kategori Eğitim |
+| 14 | iPhone ve iPad ekran görüntüleri | Claude | ✅ | Godot'da Apple boyutlarında üretildi (`tools/store/capture.gd`): iPhone 2868×1320 ve iPad 2752×2064, 7'şer, TR+EN. Dosyalar `store/graphics/iphone_6.9`, `ipad_13` |
+| 15 | Mağaza metinleri: alt başlık (30), anahtar kelimeler (100), tanıtım metni (170) | Claude | ✅ | TR+EN; açıklama `store/listing_*.md` dosyalarından |
+| 16 | İnceleme notu: yetişkin kapısı nasıl geçilir | Claude + siz | 🟡 | Not yazıldı; Apple iletişim telefonunu zorunlu tutuyor, numara bekleniyor |
 | 17 | İncelemeye göndermek | Siz | ⬜ | |
 | 18 | Yayın | Siz | ⬜ | |
 
 ## 3. Günlük
 
 En yeni üstte. Her satır: tarih, ne oldu, kim.
+
+- **2026-12-07** — Fiyat 149,99 TL olarak belirlendi (kullanıcı). `full_box` ürünü, TR+EN metinler, Eğitim kategorisi, yaş anketi (Çocuklar 5 ve altı), ücretsiz fiyat, 174 ülke (Çin anakarası hariç), gizlilik "Veri toplanmıyor" (yayında), 28 ekran görüntüsü yüklendi. iPad'de (4:3) dükkân arka planının üstünde ve altında kalan şerit düzeltildi. Sürüm 1.0'a çekildi; derleme 61 sürüme bağlandı, kullanıcı TestFlight iç test grubuna eklendi. DSA formu açıldı: "trader" seçilecek, iletişim bilgisi bekleniyor. — Claude
 
 - **2026-12-07** — Apple'dan gelen "build issue" e-postası incelendi. Derleme 41 geçerli (VALID, "Ready to Submit"). Tek uyarı 90725: iOS 26.2 SDK ile derlendi; Nisan 2027'den itibaren iOS 27 SDK gerekecek. O tarihten önce iş akışı Xcode 27 ile derlemeli ("En yeni Xcode'u seç" adımı, çalıştırıcıya gelince kendiliğinden seçer). — Claude
 

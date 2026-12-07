@@ -181,6 +181,7 @@ func _draw() -> void:
 	draw_rect(Rect2(-4000, -4000, 9920, 9000), Color("FBF3E2"))
 	if _bg != null:
 		draw_texture_rect(_bg, _bg_rect(), false)
+		_draw_bg_edge(self, _bg, true)
 	else:
 		for y: float in [250.0, 400.0]:
 			draw_rect(Rect2(520, y, 520, 18), Color("C98A4B"))
@@ -195,6 +196,7 @@ func _draw_front() -> void:
 		var src := Rect2(0, COUNTER_Y * k, _bg.get_size().x, _bg.get_size().y - COUNTER_Y * k)
 		var area := _bg_rect()
 		_front.draw_texture_rect_region(_bg, Rect2(area.position.x, COUNTER_Y, area.size.x, 1080 - COUNTER_Y), src)
+		_draw_bg_edge(_front, _bg, false)
 
 	# Kalıplar: hamurun bırakılacağı soluk şekiller
 	var hint := Color(INK, 0.22)

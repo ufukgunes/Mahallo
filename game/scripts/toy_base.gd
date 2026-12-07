@@ -52,6 +52,19 @@ func _bg_rect() -> Rect2:
 	return Rect2(960.0 - w / 2.0, 0.0, w, 1080.0)
 
 
+## 16:9'dan uzun ekranlarda (iPad) 1080'lik alanın üstünde ve altında boşluk kalır. Bu boşluk,
+## arka plan görselinin en üst ya da en alt şeridi uzatılarak doldurulur; böylece duvar ve
+## tezgâh ekranın kenarına kadar sürer.
+func _draw_bg_edge(canvas: CanvasItem, tex: Texture2D, top: bool) -> void:
+	var extra := (get_viewport_rect().size.y - 1080.0) / 2.0
+	if extra <= 0.0:
+		return
+	var area := _bg_rect()
+	var h := tex.get_size().y
+	var src := Rect2(0, 0, tex.get_size().x, 2) if top else Rect2(0, h - 2, tex.get_size().x, 2)
+	var y := -extra - 2.0 if top else 1078.0
+	canvas.draw_texture_rect_region(tex, Rect2(area.position.x, y, area.size.x, extra + 4.0), src)
+
 func _on_view_changed() -> void:
 	if _home != null:
 		_place_home()

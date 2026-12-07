@@ -185,6 +185,8 @@ func _draw() -> void:
 	draw_rect(Rect2(-4000, -4000, 9920, 9000), Color("F3E6F0"))
 	if _bg != null:
 		draw_texture_rect(_bg, _bg_rect(), false)
+		_draw_bg_edge(self, _bg, true)
+		_draw_bg_edge(self, _bg, false)
 		return
 	draw_rect(Rect2(-4000, FLOOR_Y, 9920, 4000), Color("D49A58"))
 	# Yer tutucu raflar.

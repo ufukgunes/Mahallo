@@ -195,6 +195,7 @@ func _draw() -> void:
 	draw_rect(Rect2(-4000, -4000, 9920, 9000), Color("DFF1F4"))
 	if _bg != null:
 		draw_texture_rect(_bg, _bg_rect(), false)
+		_draw_bg_edge(self, _bg, true)
 
 
 ## Tezgâh, büyüyen filizler ve su damlaları.
@@ -206,6 +207,7 @@ func _draw_front() -> void:
 		var area := _bg_rect()
 		var src := Rect2(0, COUNTER_Y * k, _bg.get_size().x, _bg.get_size().y - COUNTER_Y * k)
 		_front.draw_texture_rect_region(_bg, Rect2(area.position.x, COUNTER_Y, area.size.x, 1080 - COUNTER_Y), src)
+		_draw_bg_edge(_front, _bg, false)
 
 	for i in POTS.size():
 		var base := _pot_top(i) + Vector2(0, 30)  # toprağın biraz içinden başlar

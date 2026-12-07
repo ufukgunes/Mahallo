@@ -46,7 +46,7 @@ Durum işaretleri: ✅ bitti · 🟡 sürüyor · ⬜ başlanmadı · ⛔ bir ş
 | 6 | Godot iOS dışa aktarma ayarı | Claude | ✅ | `export_presets.cfg` → "iOS". Windows'ta Xcode projesi olarak denendi: şifreleme beyanı, gizlilik bildirimi, yatay ekran, iOS 17, 1024 simge doğru |
 | 7 | StoreKit eklentisi ve `store.gd` iOS yolu | Claude | ✅ | OpenIAP godot-iap 4.6.2 (StoreKit 2, MIT), yalnızca yerel kısım; köprü `game/scripts/store_apple.gd`. Test: `test_store_apple.gd` 19/19. Ayrıntı `tools/ios/README.md` |
 | 8 | GitHub Actions iş akışı: dışa aktar → Xcode ile derle → imzala → TestFlight'a yükle | Claude | ✅ | Çalışıyor: Xcode 26.3, imzasız arşiv + bulut imzası, derleme numarası = çalıştırma×10+deneme. İlk başarılı yükleme 4 Aralık (derleme 41) |
-| 9 | İlk TestFlight derlemesi, sizin cihazınızda deneme | Claude + siz | 🟡 | Derleme 41 App Store Connect'e yüklendi, Apple'ın işlemesi bekleniyor. Sonra TestFlight'ta kendinizi iç test kullanıcısı olarak ekleyip iPhone/iPad'de deneyeceksiniz |
+| 9 | İlk TestFlight derlemesi, sizin cihazınızda deneme | Claude + siz | 🟡 | Derleme 41 işlendi, durumu "Ready to Submit". Tek uyarı ITMS-90725: Nisan 2027'den sonra yüklemeler iOS 27 SDK (Xcode 27) ister; şimdilik engel değil. Sonra TestFlight'ta kendinizi iç test kullanıcısı olarak ekleyip iPhone/iPad'de deneyeceksiniz |
 | 10 | `full_box` ürününü oluşturmak, fiyat, inceleme ekran görüntüsü | Siz | ⬜ | Tüketilmeyen ürün; ilk sürümle birlikte incelemeye gider |
 | 11 | Sandbox hesabıyla satın alma ve geri yükleme denemesi | Claude + siz | ⬜ | |
 | 12 | Uygulama Gizliliği formu: "Veri toplanmıyor" | Siz | ⬜ | Satın almayı Apple yürütür |
@@ -60,6 +60,8 @@ Durum işaretleri: ✅ bitti · 🟡 sürüyor · ⬜ başlanmadı · ⛔ bir ş
 ## 3. Günlük
 
 En yeni üstte. Her satır: tarih, ne oldu, kim.
+
+- **2026-12-07** — Apple'dan gelen "build issue" e-postası incelendi. Derleme 41 geçerli (VALID, "Ready to Submit"). Tek uyarı 90725: iOS 26.2 SDK ile derlendi; Nisan 2027'den itibaren iOS 27 SDK gerekecek. O tarihten önce iş akışı Xcode 27 ile derlemeli ("En yeni Xcode'u seç" adımı, çalıştırıcıya gelince kendiliğinden seçer). — Claude
 
 - **2026-12-04** — İlk iOS derlemesi TestFlight'a yüklendi (derleme 41). Üç düzeltme gerekti: Release imza kimliği çakışması, cihaz kaydı olmadığı için imzasız arşiv, Godot 4.7.2 şablonu için en yeni Xcode (26.3). — Claude
 - **2026-12-04** — Playwright ile: API anahtarı "Mahallo CI" (Admin) oluşturuldu, `.p8` depo dışına indirildi, dört GitHub Secret girildi; bundle ID API ile kaydedildi; App Store Connect'te uygulama kaydı açıldı (Apple ID `6843134836`); ilk iOS derlemesi başlatıldı. — Claude

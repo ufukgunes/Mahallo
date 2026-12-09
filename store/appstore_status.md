@@ -11,10 +11,10 @@ Durum işaretleri: ✅ bitti · 🟡 sürüyor · ⬜ başlanmadı · ⛔ bir ş
 
 ## Şu an
 
-- **Son güncelleme:** 7 Aralık 2026
-- **Aşama:** Sürüm 1.0 incelemeye neredeyse hazır. Derleme 61 sürüme bağlı; metinler, ekran görüntüleri, gizlilik, yaş, fiyat ve `full_box` ürünü tamam.
-- **Sıradaki adım:** İnceleme iletişim telefonu ve DSA beyanı girilince incelemeye göndermek (ürün sürümle birlikte gider).
-- **Sizden beklenen:** Telefon numarası (+90…; inceleme iletişimi ve DSA için). DSA beyanında AB mağaza sayfasında herkese açık görünecek adres, telefon ve e-posta onayı; Apple telefona ve e-postaya doğrulama kodu gönderir.
+- **Son güncelleme:** 9 Aralık 2026
+- **Aşama:** Sürüm 1.0 (derleme 61) ve `full_box` ürünü 9 Aralık'ta incelemeye gönderildi; durum "Waiting for Review".
+- **Sıradaki adım:** Apple'ın kararı (genellikle 1–2 gün). Onaylanırsa yayın türü "elle": kullanıcı "yayınla" deyince yayına alınır. Reddedilirse gerekçeye göre düzeltip yeniden gönderilir.
+- **Sizden beklenen:** Yayın onayı (Apple onayladıktan sonra). DSA beyanı sonraya bırakıldı: tamamlanana kadar uygulama AB ülkelerinde görünmez.
 
 ## 1. Bilgiler (sır olmayanlar)
 
@@ -32,7 +32,7 @@ Durum işaretleri: ✅ bitti · 🟡 sürüyor · ⬜ başlanmadı · ⛔ bir ş
 | Desteklenen cihazlar | iPhone + iPad, yatay ekran, en düşük iOS 17.0 (StoreKit çerçevesinin koşulu) |
 | Derleme yeri | GitHub Actions macOS çalıştırıcısı (repo herkese açık, dakikalar ücretsiz). Actions → "iOS (TestFlight)" → Run workflow |
 | GitHub Secrets | `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` — girildi |
-| AB "trader" (DSA) beyanı | 🟡 "Trader" seçilecek (uygulama içi satış var). Kullanıcı onay verdi; herkese açık iletişim bilgisi ve doğrulama kodları bekleniyor |
+| AB "trader" (DSA) beyanı | ⬜ Sonraya bırakıldı (kullanıcı kararı, 9 Aralık). "Trader" seçilecek; herkese açık adres, telefon, e-posta ve doğrulama kodları gerekir. Yapılana kadar AB'de görünmez |
 | Satış bölgeleri | 174 ülke; Çin anakarası çıkarıldı (ICP lisansı ve güvenlik değerlendirmesi ister) |
 | Sürüm | Mağaza sürümü 1.0 = derlemedeki `short_version`. Yeni sürümde ikisi birlikte artırılır |
 
@@ -55,13 +55,15 @@ Durum işaretleri: ✅ bitti · 🟡 sürüyor · ⬜ başlanmadı · ⛔ bir ş
 | 13 | Yaş derecelendirmesi anketi ve Çocuklar kategorisi (5 ve altı) | Claude | ✅ | Hepsi "yok", ebeveyn denetimi var; Çocuklar 5 ve altı; kategori Eğitim |
 | 14 | iPhone ve iPad ekran görüntüleri | Claude | ✅ | Godot'da Apple boyutlarında üretildi (`tools/store/capture.gd`): iPhone 2868×1320 ve iPad 2752×2064, 7'şer, TR+EN. Dosyalar `store/graphics/iphone_6.9`, `ipad_13` |
 | 15 | Mağaza metinleri: alt başlık (30), anahtar kelimeler (100), tanıtım metni (170) | Claude | ✅ | TR+EN; açıklama `store/listing_*.md` dosyalarından |
-| 16 | İnceleme notu: yetişkin kapısı nasıl geçilir | Claude + siz | 🟡 | Not yazıldı; Apple iletişim telefonunu zorunlu tutuyor, numara bekleniyor |
-| 17 | İncelemeye göndermek | Siz | ⬜ | |
+| 16 | İnceleme notu: yetişkin kapısı nasıl geçilir | Claude | ✅ | Not ve iletişim bilgisi girildi (telefon yalnızca Apple'da) |
+| 17 | İncelemeye göndermek | Claude (sizin onayınızla) | 🟡 | 9 Aralık'ta gönderildi; Waiting for Review. Ürün sürümle birlikte |
 | 18 | Yayın | Siz | ⬜ | |
 
 ## 3. Günlük
 
 En yeni üstte. Her satır: tarih, ne oldu, kim.
+
+- **2026-12-09** — Kullanıcı onayıyla sürüm 1.0 (derleme 61) ve `full_box` incelemeye gönderildi. TestFlight denemesi beklenmedi (kullanıcı kararı; davet e-postası ulaşmadı). DSA beyanı sonraya bırakıldı. — Claude
 
 - **2026-12-07** — Fiyat 149,99 TL olarak belirlendi (kullanıcı). `full_box` ürünü, TR+EN metinler, Eğitim kategorisi, yaş anketi (Çocuklar 5 ve altı), ücretsiz fiyat, 174 ülke (Çin anakarası hariç), gizlilik "Veri toplanmıyor" (yayında), 28 ekran görüntüsü yüklendi. iPad'de (4:3) dükkân arka planının üstünde ve altında kalan şerit düzeltildi. Sürüm 1.0'a çekildi; derleme 61 sürüme bağlandı, kullanıcı TestFlight iç test grubuna eklendi. DSA formu açıldı: "trader" seçilecek, iletişim bilgisi bekleniyor. — Claude
 

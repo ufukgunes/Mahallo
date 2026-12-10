@@ -11,9 +11,9 @@ Durum işaretleri: ✅ bitti · 🟡 sürüyor · ⬜ başlanmadı · ⛔ bir ş
 
 ## Şu an
 
-- **Son güncelleme:** 9 Aralık 2026
-- **Aşama:** Sürüm 1.0 (derleme 61) ve `full_box` ürünü 9 Aralık'ta incelemeye gönderildi; durum "Waiting for Review".
-- **Sıradaki adım:** Apple'ın kararı (genellikle 1–2 gün). Onaylanırsa yayın türü "elle": kullanıcı "yayınla" deyince yayına alınır. Reddedilirse gerekçeye göre düzeltip yeniden gönderilir.
+- **Son güncelleme:** 10 Aralık 2026
+- **Aşama:** İnceleme bilgi istedi (2.1 / 1.3, Çocuklar kategorisinin otomatik soruları: analiz, reklam, veri paylaşımı, diğer veri). 10 Aralık'ta App Store Connect mesajıyla yanıtlandı; durum "Unresolved Issues", Apple'ın dönüşü bekleniyor. "Resubmit" düğmesi kapalı, yanıt yeterli.
+- **Sıradaki adım:** Apple yanıtı kabul edince inceleme sürer. Onaylanırsa yayın "elle": kullanıcı "yayınla" deyince yayına alınır.
 - **Sizden beklenen:** Yayın onayı (Apple onayladıktan sonra). DSA beyanı sonraya bırakıldı: tamamlanana kadar uygulama AB ülkelerinde görünmez.
 
 ## 1. Bilgiler (sır olmayanlar)
@@ -56,12 +56,14 @@ Durum işaretleri: ✅ bitti · 🟡 sürüyor · ⬜ başlanmadı · ⛔ bir ş
 | 14 | iPhone ve iPad ekran görüntüleri | Claude | ✅ | Godot'da Apple boyutlarında üretildi (`tools/store/capture.gd`): iPhone 2868×1320 ve iPad 2752×2064, 7'şer, TR+EN. Dosyalar `store/graphics/iphone_6.9`, `ipad_13` |
 | 15 | Mağaza metinleri: alt başlık (30), anahtar kelimeler (100), tanıtım metni (170) | Claude | ✅ | TR+EN; açıklama `store/listing_*.md` dosyalarından |
 | 16 | İnceleme notu: yetişkin kapısı nasıl geçilir | Claude | ✅ | Not ve iletişim bilgisi girildi (telefon yalnızca Apple'da) |
-| 17 | İncelemeye göndermek | Claude (sizin onayınızla) | 🟡 | 9 Aralık'ta gönderildi; Waiting for Review. Ürün sürümle birlikte |
+| 17 | İncelemeye göndermek | Claude (sizin onayınızla) | 🟡 | 9 Aralık'ta gönderildi; Çocuklar kategorisi soruları geldi, 10 Aralık'ta yanıtlandı |
 | 18 | Yayın | Siz | ⬜ | |
 
 ## 3. Günlük
 
 En yeni üstte. Her satır: tarih, ne oldu, kim.
+
+- **2026-12-10** — Apple 9 Aralık akşamı sürümü "Rejected" yaptı: 2.1 App Completeness, Çocuklar kategorisi için 1.3 soruları (otomatik mesaj; hata değil). Yanıt gönderildi: analiz yok, reklam yok, veri paylaşımı yok, ağ çağrısı yok; yalnızca cihazdaki kayıt dosyası; tek üçüncü taraf kod StoreKit köprüsü (OpenIAP, MIT). `full_box` "Ready for Review" olarak bekliyor. — Claude
 
 - **2026-12-09** — Kullanıcı onayıyla sürüm 1.0 (derleme 61) ve `full_box` incelemeye gönderildi. TestFlight denemesi beklenmedi (kullanıcı kararı; davet e-postası ulaşmadı). DSA beyanı sonraya bırakıldı. — Claude
 
